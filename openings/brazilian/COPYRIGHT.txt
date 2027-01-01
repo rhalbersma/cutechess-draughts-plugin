@@ -1,0 +1,25 @@
+BRAZILIAN DRAUGHTS OPENING BALLOTS - SOURCES AND AUTHORSHIP
+
+These files list start positions for engine matches. The ballots are not our
+work. We put them into one format, and replayed every opening move under the
+rules of the game.
+
+idf.epd        Table of draw of moves and positions for Brazilian draughts
+               (772 positions). Approved by the IDF Board on December 16,
+               2023, valid from January 1, 2024.
+
+  Source, both the choice of the openings and their numbers:
+      International Draughts Federation (IDF), official tables of draw
+      https://idf64.org/tables-of-draw/
+  An opening's number is its column and row in the IDF's table: IX-2 is
+  column IX, row 2. The files follow the columns from top to bottom.
+
+  Openings are given as moves (a3-b4 b6-a5), or as men that stand on another
+  square at the start (a1-a5 a7-h4), White's man first.
+
+  XIX-14 and XIX-20 lead to the same position, and so do XXI-26 and XXIII-4.
+  Both are kept, as in the IDF's table.
+
+The IDF gives no difficulty ratings, and does not say which openings lose.
+
+Files made on December 27, 2026.

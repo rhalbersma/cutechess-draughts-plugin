@@ -1,0 +1,15 @@
+{
+  "name": "cutechess-draughts-plugin",
+  "version-string": "0.1.0",
+  "description": "Draughts for Cute Chess",
+  "homepage": "https://github.com/rhalbersma/cutechess-draughts-plugin",
+  "license": "GPL-3.0-or-later",
+  "dependencies": [
+    "boost-accumulators",
+    "boost-algorithm",
+    "boost-container",
+    "boost-container-hash",
+    "boost-hash2",
+    "boost-integer"
+  ]
+}

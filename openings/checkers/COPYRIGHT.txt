@@ -1,0 +1,52 @@
+CHECKERS OPENING BALLOTS - SOURCES AND AUTHORSHIP
+
+These files list start positions for engine matches. The ballots are not our
+work. We put them into one format, checked them against their sources, and
+sorted the rated ones by difficulty, hardest first.
+
+
+4-move.epd, 4-move-lost.epd
+5-move.epd, 5-move-lost.epd
+11-man.epd, 11-man-lost.epd, 11-man-cb.epd
+
+  Which ballots are drawn or lost, and the difficulty ratings:
+      Ed Gilbert, author of KingsRow. Placed in the public domain by him.
+  Sources:
+      http://edgilbert.org/EnglishCheckers/4move_and_5move_ballots.htm
+          (last revised December 14, 2026)
+      http://edgilbert.org/EnglishCheckers/11-man.htm
+          (last revised September 10, 2019)
+  The 11-man ballots have the numbers of the NC Checkers website, which
+  Ed Gilbert adopted.
+  11-man-cb.epd holds the 2,400 ballots that come with CheckerBoard, by
+  Martin Fierz.
+
+
+3-move.epd, 3-move-cb.epd, 3-move-barred.epd
+
+  The deck of 156 openings, the numbers 1 to 174, and the 18 openings
+  believed to lose:
+      American Checker Federation (ACF)
+      https://www.usacheckers.com/threemoveopeninglist.php
+  The difficulty ratings:
+      Richard Pask, for the original 144 openings.
+      George Miller, Brian Hinkle and Jerry Childers, for the twelve
+      openings added in 2003.
+      Published by the ACF:
+      https://www.usacheckers.com/3moverankings.php
+      Three-move rankings (c) American Checker Federation 2007, used with
+      attribution.
+  3-move-cb.epd holds the 144 openings that CheckerBoard selects by default.
+
+
+THE RATINGS
+
+  The rating of a ballot is the "difficulty" at the end of its line, as given
+  by its source. For Ed Gilbert's ratings a positive number is strong for
+  Black and a negative one strong for White. The ACF's ratings say how far an
+  opening is from an even 50-50. The two scales cannot be compared.
+
+  Lost and barred ballots have no rating, and are in the order of their
+  numbers.
+
+Files made on December 27, 2026.

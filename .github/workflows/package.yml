@@ -1,0 +1,169 @@
+name: package
+# The zip file for Windows, and matches with it. The test downloads engines from the websites of their authors, so not for a
+# change of the texts alone.
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ '**.md' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The bridges to engines for CheckerBoard and to programs with DamExchange
+  LUDI_DCTL: 8b822577a7be95f034f9f5434021acfd2e0bd3e9
+  # Cute Chess with plug-ins
+  CUTECHESS: bd110eeb5f52b4e3c4b7573495192270db40d31e
+
+jobs:
+    bridges:
+        name: bridges ${{ matrix.arch }}
+        runs-on: windows-2022
+        timeout-minutes: 60
+        strategy:
+          fail-fast: false
+          matrix:
+            include:
+              - { arch: x64, triplet: x64-windows, targets: example.cb_to_hub_bridge example.dxp_to_hub_bridge example.dxp example.dxp_line }
+              - { arch: Win32, triplet: x86-windows, targets: example.cb_to_hub_bridge example.cb.checkers }
+        steps:
+            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+              with:
+                repository: rhalbersma/ludi-dctl
+                ref: ${{ env.LUDI_DCTL }}
+                persist-credentials: false
+
+            - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+
+            - uses: rhalbersma/cpp-ci/.github/actions/vcpkg-setup@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+
+            - name: build
+              shell: bash
+              env:
+                ARCH: ${{ matrix.arch }}
+                TRIPLET: ${{ matrix.triplet }}
+                TARGETS: ${{ matrix.targets }}
+              run: |
+                  cmake -S . -B build -A "$ARCH" -DBUILD_TESTING=ON \
+                    -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DVCPKG_TARGET_TRIPLET="$TRIPLET" \
+                    -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+                  read -ra targets <<< "$TARGETS"
+                  cmake --build build --config Release --parallel 2 --target "${targets[@]}"
+                  mkdir out
+                  find build/example \( -name 'example.*.exe' -o -name 'ludi_checkers.dll' \) -exec cp -t out {} +
+                  cp LICENSE_1_0.txt out
+                  ls -l out
+
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                name: bridges-${{ matrix.arch }}
+                path: out
+                if-no-files-found: error
+
+    cutechess:
+        name: cutechess-cli
+        runs-on: windows-2022
+        timeout-minutes: 60
+        steps:
+            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+              with:
+                repository: rhalbersma/cutechess
+                ref: ${{ env.CUTECHESS }}
+                persist-credentials: false
+
+            - name: install qt 6.x
+              uses: jurplel/install-qt-action@48d3ad6db93f3627c8ee7a0454bc6f3744f7e730 # v4.3.1
+              with:
+                version: 6.8.3
+                modules: 'qt5compat'
+
+            - name: build
+              shell: bash
+              run: |
+                  cmake -S . -B build -DWITH_TESTS=ON
+                  cmake --build build --config Release --parallel 2 --target cli test_plugin nim
+
+            - name: test
+              shell: bash
+              run: QT_QPA_PLATFORM=offscreen ctest --test-dir build -C Release -R plugin --output-on-failure --no-tests=error
+
+            - name: put it together
+              shell: bash
+              run: |
+                  mkdir out
+                  cp build/Release/cutechess-cli.exe COPYING "$QT_ROOT_DIR"/bin/{Qt6Core,Qt6Core5Compat}.dll out
+                  # Beside the program, so that nobody has to install the run-time library of Visual C++.
+                  redist=$(ls -d "/c/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Redist/MSVC"/14.*/x64/Microsoft.VC143.CRT | tail -1)
+                  cp "$redist"/{msvcp140,msvcp140_1,msvcp140_2,vcruntime140,vcruntime140_1}.dll out
+                  ls -l out
+
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                name: cutechess-cli
+                path: out
+                if-no-files-found: error
+
+    package:
+        needs: [ bridges, cutechess ]
+        runs-on: windows-2022
+        timeout-minutes: 60
+        steps:
+            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+              with:
+                persist-credentials: false
+
+            - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+            - uses: rhalbersma/cpp-ci/.github/actions/vcpkg-setup@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+
+            - name: build
+              shell: bash
+              run: |
+                  cmake -S . -B build -DVCPKG_TARGET_TRIPLET=x64-windows \
+                    -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+                  cmake --build build --config Release --parallel 2
+                  find build -name '*.exe' -path '*Release*'
+
+            - name: get the other parts
+              shell: bash
+              env:
+                GH_TOKEN: ${{ github.token }}
+              run: gh run download "$GITHUB_RUN_ID" --dir parts
+
+            - name: make the package
+              shell: bash
+              run: |
+                  version=$(sed -n 's/^    VERSION \(.*\)$/\1/p' CMakeLists.txt)
+                  test -n "$version"
+                  echo "PACKAGE=cutechess-draughts-plugin-$version-win64" >> "$GITHUB_ENV"
+                  mkdir -p zip/draughts/{referee,protocols}
+                  cp "$(find build -name dref.exe -path '*Release*' | head -1)" zip/draughts/referee
+                  cp build/Release/{hub_to_uci_bridge,dam-v2.2_to_hub_bridge}.exe zip/draughts/protocols
+                  cp parts/bridges-x64/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb_to_hub_bridge.exe
+                  cp parts/bridges-Win32/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb-32_to_hub_bridge.exe
+                  cp parts/bridges-x64/example.dxp_to_hub_bridge.exe zip/draughts/protocols/dxp_to_hub_bridge.exe
+                  cp -r plugin.json engines openings COPYING README.md zip/draughts
+                  cp parts/bridges-x64/LICENSE_1_0.txt zip/draughts
+                  ls -lR zip
+
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                name: ${{ env.PACKAGE }}
+                path: zip
+                if-no-files-found: error
+
+            - name: play with the package
+              shell: bash
+              run: |
+                  mkdir tools-of-test "$RUNNER_TEMP/my games"
+                  cp parts/bridges-x64/example.dxp.exe tools-of-test/dxp.exe
+                  cp parts/bridges-x64/example.dxp_line.exe tools-of-test/dxp_line.exe
+                  cp parts/bridges-Win32/ludi_checkers.dll tools-of-test
+                  cp -r parts/cutechess-cli "$RUNNER_TEMP/my games/cutechess"
+                  mkdir "$RUNNER_TEMP/my games/cutechess/plugins"
+                  cp -r zip/draughts "$RUNNER_TEMP/my games/cutechess/plugins"
+                  python test/package.py "$RUNNER_TEMP/my games/cutechess" tools-of-test

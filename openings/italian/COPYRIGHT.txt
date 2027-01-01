@@ -1,0 +1,29 @@
+ITALIAN DRAUGHTS OPENING BALLOTS - SOURCES AND AUTHORSHIP
+
+These files list start positions for engine matches. The ballots are not our
+work. We put them into one format, and replayed every opening move under the
+rules of the game.
+
+3-move.epd        The 166 openings of federal tables A and B together.
+3-move-fid-a.epd  Federal table A, 40 openings.
+3-move-fid-b.epd  Federal table B, 126 openings.
+3-move-fid-c.epd  Federal table C, 83 openings, all of them in table B too.
+3-move-fid-d.epd  Federal table D, 8 openings that the federation considers won
+                  for one side.
+
+  Source of the openings, their numbers and their strength (1N to 4N: black is
+  better, 1B to 4B: white is better, PARI: equal):
+      Federazione Italiana Dama (FID), "Regolamento Tecnico", January 2025,
+      version 1.0, chapter 10.2
+
+  Source of the difficulty, and of the order in which the hardest is first:
+      Ed Gilbert, "KingsRow Italian opening book"
+
+11-man-cb.epd     2,400 positions with a man less on each side.
+
+  Source, both the choice of the positions and their order:
+      CheckerBoard, by Martin Fierz, the file 11_man_italian.pdn. These are the
+      ballots of English checkers on the Italian board. Nobody has rated them
+      for the Italian rules, and some are probably lost.
+
+Files made on December 27, 2026.

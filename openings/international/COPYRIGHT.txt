@@ -1,0 +1,18 @@
+INTERNATIONAL DRAUGHTS OPENING BALLOTS - SOURCES AND AUTHORSHIP
+
+These files list start positions for engine matches. The ballots are not our
+work. We put them into one format, and replayed every opening move under the
+rules of the game.
+
+2-move.epd  79 two-move openings: all 81 but 31-27 16-21 and 32-27 16-21, which
+            lose a man at once.
+3-move.epd  493 three-move openings, which lead to 330 different positions. A
+            position that several openings lead to is here once, with all their
+            numbers.
+
+  Source, both the choice of the openings and their numbers:
+      Ed Gilbert, the ballot files of his tournament manager for KingsRow
+
+The order is that of the source. There are no difficulty ratings.
+
+Files made on December 27, 2026.

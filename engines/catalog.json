@@ -1,0 +1,231 @@
+[
+	{
+		"id": "scan",
+		"version": "3.1",
+		"platform": "windows",
+		"website": "https://hjetten.home.xs4all.nl/scan/scan.html",
+		"variants": ["international", "frisian", "killer", "international-breakthrough", "international-giveaway"],
+		"url": "https://hjetten.home.xs4all.nl/scan/scan_31.zip",
+		"sha256": "7579cc16cb3650a6bc5e98035a4052fe7941959050f72e4c4b42fc6fde02ece4",
+		"kind": "archive",
+		"engine": {
+			"name": "Scan 3.1",
+			"command": "scan_31/scan.exe",
+			"workingDirectory": "scan_31",
+			"protocol": "hub",
+			"arguments": ["hub"]
+		}
+	},
+	{
+		"id": "scan",
+		"version": "3.1",
+		"platform": "linux",
+		"website": "https://hjetten.home.xs4all.nl/scan/scan.html",
+		"variants": ["international", "frisian", "killer", "international-breakthrough", "international-giveaway"],
+		"url": "https://hjetten.home.xs4all.nl/scan/scan_31.zip",
+		"sha256": "7579cc16cb3650a6bc5e98035a4052fe7941959050f72e4c4b42fc6fde02ece4",
+		"kind": "archive",
+		"engine": {
+			"name": "Scan 3.1",
+			"command": "scan_31/scan_linux",
+			"workingDirectory": "scan_31",
+			"protocol": "hub",
+			"arguments": ["hub"]
+		}
+	},
+	{
+		"id": "scan",
+		"version": "3.1",
+		"platform": "macos",
+		"website": "https://hjetten.home.xs4all.nl/scan/scan.html",
+		"variants": ["international", "frisian", "killer", "international-breakthrough", "international-giveaway"],
+		"url": "https://hjetten.home.xs4all.nl/scan/scan_31.zip",
+		"sha256": "7579cc16cb3650a6bc5e98035a4052fe7941959050f72e4c4b42fc6fde02ece4",
+		"kind": "archive",
+		"engine": {
+			"name": "Scan 3.1",
+			"command": "scan_31/scan_mac",
+			"workingDirectory": "scan_31",
+			"protocol": "hub",
+			"arguments": ["hub"]
+		}
+	},
+	{
+		"id": "kingsrow-international",
+		"version": "1.63",
+		"platform": "windows",
+		"website": "https://edgilbert.org/InternationalDraughts/download_links.htm",
+		"variants": ["international"],
+		"url": "https://edgilbert.org/InternationalDraughts/downloads/kr_hub_163.zip",
+		"sha256": "b7b4c58c1dec4e6e9aa6d6ca67395e964b4029e1ecf90cf654bd029943c859d7",
+		"kind": "archive",
+		"engine": {
+			"name": "KingsRow International 1.63",
+			"command": "kr_hub.exe",
+			"workingDirectory": ".",
+			"protocol": "hub",
+			"options": [
+				{
+					"name": "egdb-wld",
+					"value": false
+				}
+			]
+		}
+	},
+	{
+		"id": "anadam",
+		"version": "2026-12-29",
+		"platform": "windows",
+		"website": "https://github.com/xaljox/AnaDam",
+		"variants": ["international"],
+		"url": "https://github.com/xaljox/AnaDam/releases/download/2026-12-29/AnaDam-windows-x64-20261229.zip",
+		"sha256": "916a83048fd3350ab4ad16d145c8fd9d63c60e4daa848ee746feff0f5e100659",
+		"kind": "archive",
+		"needs": "a processor with AVX2",
+		"engine": {
+			"name": "AnaDam 2026-12-29",
+			"command": "AnaDam/anadam-engine.exe",
+			"workingDirectory": "AnaDam",
+			"protocol": "hub",
+			"arguments": ["hub"]
+		}
+	},
+	{
+		"id": "anadam",
+		"version": "2026-12-29",
+		"platform": "linux",
+		"website": "https://github.com/xaljox/AnaDam",
+		"variants": ["international"],
+		"url": "https://github.com/xaljox/AnaDam/releases/download/2026-12-29/AnaDam-linux-x64-20261229.tar.gz",
+		"sha256": "4963a2e15ef6768a4e435b0a9212d3fec9be93b8be3c5dbb980181d301f471ee",
+		"kind": "archive",
+		"needs": "a processor with AVX2",
+		"engine": {
+			"name": "AnaDam 2026-12-29",
+			"command": "AnaDam/anadam-engine",
+			"workingDirectory": "AnaDam",
+			"protocol": "hub",
+			"arguments": ["hub"]
+		}
+	},
+	{
+		"id": "tavola",
+		"version": "22",
+		"platform": "windows",
+		"website": "https://tavola.presman.nl",
+		"variants": ["international"],
+		"url": "https://github.com/APresman/tavola/releases/download/round-22/tavola-hub-round22.zip",
+		"sha256": "f64a1143be7fdfd27c8f000763173bf07fff8a73cdb2eef6a8887bb2347bf73f",
+		"kind": "archive",
+		"needs": "a processor with AVX2",
+		"engine": {
+			"name": "Tavola 22",
+			"command": "tavola-hub/tavola-hub.exe",
+			"workingDirectory": "tavola-hub",
+			"protocol": "hub"
+		}
+	},
+	{
+		"id": "run-fryske",
+		"version": "0.2",
+		"platform": "windows",
+		"website": "https://damforum.nl/viewtopic.php?p=153836#p153836",
+		"variants": ["frisian"],
+		"url": "https://drive.usercontent.google.com/download?id=1QLXdkXogqkOUTeDOjL7yZNJd23YB1u0u&export=download&confirm=t",
+		"sha256": "cf8bc6680c950d0a6ac8a55e6655ae6e046d856078070140523685de60d7ad49",
+		"kind": "archive",
+		"needs": "a processor with AVX2",
+		"engine": {
+			"name": "Run Fryske 0.2",
+			"command": "runFryske-0.2/runFryske.exe",
+			"workingDirectory": "runFryske-0.2",
+			"protocol": "hub",
+			"arguments": ["hub"]
+		}
+	},
+	{
+		"id": "dam",
+		"version": "2.2",
+		"platform": "windows",
+		"website": "https://hjetten.home.xs4all.nl/dameng.html",
+		"variants": ["international"],
+		"url": "https://hjetten.home.xs4all.nl/dam227.exe",
+		"sha256": "31e5aca6425cf54ef6fd832d9d97ea6d3942b4a6a9fdf0d300df283abd77f1e3",
+		"kind": "dam",
+		"engine": {
+			"name": "Dam 2.2",
+			"command": "DAM.EXE",
+			"protocol": "dxp",
+			"options": [
+				{
+					"name": "moves",
+					"value": 100
+				}
+			]
+		}
+	},
+	{
+		"id": "cake",
+		"version": "1.89f",
+		"platform": "windows",
+		"website": "http://www.fierz.ch/download.php",
+		"variants": ["checkers"],
+		"url": "http://www.fierz.ch/cake_189f.zip",
+		"sha256": "af1e53afb5e34ec011dd2e785f3d0bd54cbf5ef3d4a302b4811737828d059555",
+		"kind": "archive",
+		"engine": {
+			"name": "Cake 1.89f",
+			"command": "cake_189f.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "kingsrow",
+		"version": "1.21",
+		"platform": "windows",
+		"website": "https://edgilbert.org/EnglishCheckers/KingsRowEnglish.htm",
+		"variants": ["checkers"],
+		"url": "https://edgilbert.org/EnglishCheckers/downloads/KingsrowSetup64.1.21.exe",
+		"sha256": "894891cdb08270868be11d8498ee8a30b595104ce38024016dfa96a8e0aaff71",
+		"kind": "setup",
+		"engine": {
+			"name": "KingsRow 1.21",
+			"command": "engines/Kingsrow64.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "guinn",
+		"version": "2.4",
+		"platform": "windows",
+		"website": "https://3dkingdoms.com/checkers.htm",
+		"variants": ["checkers"],
+		"url": "https://3dkingdoms.com/checkers/guiNN_2.4_avx_dll.zip",
+		"sha256": "8bafb6c5f81d89fb27de06caad914f31ddce652c74b6214f22df68854a2ca504",
+		"kind": "archive",
+		"needs": "a processor with AVX",
+		"engine": {
+			"name": "GuiNN 2.4",
+			"command": "guiNN_2.4_avx.dll",
+			"protocol": "cb"
+		},
+		"uses": {"egdb64.dll": "kingsrow"}
+	},
+	{
+		"id": "darkhorse",
+		"version": "1.2",
+		"platform": "windows",
+		"website": "https://github.com/CheckersGuy/DarkHorse",
+		"variants": ["checkers"],
+		"url": "https://github.com/CheckersGuy/DarkHorse/releases/download/ReleaseV1.2/DarkHorse-1.2-avx2.dll",
+		"sha256": "a6c2f23dd8854557f5b98df19239e9e431a887e398b7d2ae38364d2bf73f6e91",
+		"kind": "file",
+		"needs": "a processor with AVX2",
+		"engine": {
+			"name": "Dark Horse 1.2",
+			"command": "DarkHorse-1.2-avx2.dll",
+			"protocol": "cb"
+		},
+		"uses": {"egdb64.dll": "kingsrow"}
+	}
+]

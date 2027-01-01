@@ -1,0 +1,26 @@
+{
+	"name": "Draughts",
+	"referee": {
+		"command": "referee/dref"
+	},
+	"protocols": {
+		"hub": {
+			"command": "protocols/hub_to_uci_bridge",
+			"arguments": [
+				"hub"
+			]
+		},
+		"cb": {
+			"command": "protocols/hub_to_uci_bridge",
+			"arguments": [
+				"cb"
+			]
+		},
+		"dxp": {
+			"command": "protocols/hub_to_uci_bridge",
+			"arguments": [
+				"dxp"
+			]
+		}
+	}
+}

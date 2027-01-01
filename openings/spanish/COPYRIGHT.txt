@@ -1,0 +1,25 @@
+PORTUGUESE / SPANISH DRAUGHTS OPENING BALLOTS - SOURCES AND AUTHORSHIP
+
+These files list start positions for engine matches. The ballots are not our
+work. We put them into one format, and replayed every opening move under the
+rules of the game.
+
+2-move.epd  The 43 two-move balloted openings (Annex A.2).
+3-move.epd  The 238 three-move balloted openings (Annex A.3), which lead to
+            167 different positions. A position that several openings lead to
+            is here once, with all their numbers.
+
+  Source, both the choice of the openings and their numbers:
+      Portuguese Federation of Draughts (PFD), "Rules of Portuguese Draughts
+      (Spanish Draughts)", valid since April 1, 2026
+      https://www.fmjd.org/sections/pt/Portuguese%20-%20Spanish%20Draughts_Rules_2026_EN%20.pdf
+
+  The squares have the numbers of these rules: 1 is at the lower right, on
+  White's side.
+
+  The rules print opening 116 of the three-move list as 11-14, 21-18, 14x18.
+  That is a misprint for 14x21, since 18 is the square of the captured man.
+
+The rules give no difficulty ratings, and do not say which openings lose.
+
+Files made on December 27, 2026.
