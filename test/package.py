@@ -41,12 +41,17 @@ def run(*arguments, timeout=900):
 
 
 def match(games, *arguments, **keywords):
-    output = run(*arguments, "-pgnout", "test.pdn", **keywords)
-    lines = [line for line in output.splitlines() if not line.startswith(("<", ">")) and not re.match(r"\d+ [<>]", line)]
+    output = run(*arguments, "-pgnout", "test.pdn", "-debug", "all", **keywords)
+    said = [line for line in output.splitlines() if re.match(r"\d+ [<>]", line)]
+    lines = [line for line in output.splitlines() if not re.match(r"\d+ [<>]", line)]
     print("\n".join(lines), flush=True)
     finished = sum(line.startswith("Finished game") for line in lines)
     wrong = [line for line in lines if bad.search(line)]
     if finished != games or wrong:
+        # What was said before it went wrong, without the thinking
+        at = next((n for n, line in enumerate(output.splitlines()) if bad.search(line) and line in wrong), len(said))
+        before = [line for line in output.splitlines()[:at] if line in set(said) and ": info " not in line]
+        print("\n".join(line[:300] for line in before[-60:]), flush=True)
         sys.exit(f"{finished} of {games} games; " + "; ".join(wrong))
     return output
 
@@ -138,7 +143,7 @@ def checkerboard():
     for _ in range(2):
         output = match(2, *engine("kingsrow", "name=Small", "option.hashsize=64"),
                        *engine("kingsrow", "name=Usual"), "-each", "tc=1+0.1", "-variant", "checkers",
-                       "-maxmoves", 10, "-games", 2, "-debug")
+                       "-maxmoves", 10, "-games", 2)
         sizes = re.findall(r"option name hashsize type spin default (\d+)", output)
         print("the hash sizes at the start:", sizes)
         if len(sizes) != 2 or sizes[0] != sizes[1] or sizes[0] == "64":
