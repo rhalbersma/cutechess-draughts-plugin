@@ -1,0 +1,1 @@
+# cutechess-draughts-plugin
