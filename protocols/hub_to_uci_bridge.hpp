@@ -69,6 +69,7 @@ class bridge
         bool m_is_waiting   = false; // for the engine to be ready
         bool m_is_thinking  = false;
         bool m_has_quit     = false;
+        bool m_has_reason   = false; // an error that the engine told
         std::optional<draughts_game> m_game;
         std::optional<clock::time_point> m_limit; // when the engine has to stop
         std::deque<std::string> m_postponed;      // until the engine is ready
@@ -227,15 +228,17 @@ class bridge
                         finish(l);
                 } else if (l.command == "error") {
                         say(std::format("info string {}", l.find("message").value_or("")));
+                        m_has_reason = true;
                 }
         }
 
         void hear(gone)
         {
-                if (not m_has_quit) {
+                // Cute Chess shows the last thing that it heard, and a reason is better.
+                if (not m_has_quit and not m_has_reason) {
                         say("info string the engine has ended");
-                        m_has_quit = true;
                 }
+                m_has_quit = true;
         }
 
         // ------------------------------------------------------------- what the caller says

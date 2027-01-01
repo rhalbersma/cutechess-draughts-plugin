@@ -285,8 +285,13 @@ BOOST_AUTO_TEST_CASE(OptionsWithoutAValue)
         BOOST_CHECK(c.to_engine().ends_with("level infinite\ngo think\n"));
 }
 
-BOOST_AUTO_TEST_CASE(TheEndIsSaidOnce)
+BOOST_AUTO_TEST_CASE(TheEndIsSaidOnceWithItsReason)
 {
+        auto silent = conversation();
+        silent.bridge().receive(protocols::gone());
+        silent.bridge().receive(protocols::gone());
+        BOOST_CHECK_EQUAL(silent.to_caller(), "info string the engine has ended\n");
+
         auto c = conversation();
         c.engine("error message=\"no such book\"");
         c.engine("gibberish");
@@ -294,7 +299,7 @@ BOOST_AUTO_TEST_CASE(TheEndIsSaidOnce)
         c.caller("gibberish");
         c.bridge().receive(protocols::gone());
         c.bridge().receive(protocols::gone());
-        BOOST_CHECK_EQUAL(c.to_caller(), "info string no such book\ninfo string the engine has ended\n");
+        BOOST_CHECK_EQUAL(c.to_caller(), "info string no such book\n");
         BOOST_CHECK(c.bridge().has_quit());
 
         auto d = conversation();
