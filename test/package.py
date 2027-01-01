@@ -5,10 +5,9 @@ Plays short matches with the plug-in as people get it, over each protocol.
 usage: package.py CUTECHESS TOOLS
 
 CUTECHESS is the folder of cutechess-cli, with the plug-in in its folder plugins. The engines of the catalog are installed
-there too. TOOLS has the examples dxp and dxp_line of ludi-dctl, and the engine ludi_checkers.dll of 32 bits for CheckerBoard.
+there too, by cutechess-cli itself. TOOLS has the examples dxp and dxp_line of ludi-dctl, and the engine ludi_checkers.dll of 32 bits for CheckerBoard.
 """
 
-import hashlib
 import json
 import os
 import pathlib
@@ -17,7 +16,6 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.request
 
 package = pathlib.Path(sys.argv[1]).resolve()
 plugin = package / "plugins" / "draughts"
@@ -56,54 +54,20 @@ def match(games, *arguments, **keywords):
     return output
 
 
-def folder(name):
-    return package / "engines" / name
-
-
 def install(*names):
+    output = run("-install", *names, timeout=1800)
+    print(output, flush=True)
     for name in names:
-        entry = next(e for e in catalog if e["id"] == name)
-        there = folder(name)
-        if there.exists():
-            continue
-        there.mkdir(parents=True)
-        print("installing", name, "from", entry["url"], flush=True)
-        request = urllib.request.Request(entry["url"], headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(request, timeout=300) as answer:
-            data = answer.read()
-        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
-            sys.exit(f"{entry['url']} is another file than the catalog has")
-        kind = entry["kind"]
-        file = package / entry["url"].split("/")[-1] if kind != "file" else there / entry["engine"]["command"]
-        file = file if kind != "archive" else package / "archive"
-        file.write_bytes(data)
-        if kind == "archive":
-            if windows:
-                # Not the tar that comes with Git, which may not know zip files
-                unpack = [os.path.join(os.environ["SystemRoot"], "System32", "tar.exe"), "-xf", file, "-C", there]
-            elif entry["url"].endswith(".zip"):
-                unpack = ["unzip", "-q", file, "-d", there]
-            else:
-                unpack = ["tar", "-xf", file, "-C", there]
-            subprocess.run(unpack, check=True)
-        elif kind == "setup":
-            subprocess.run([file, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", f"/DIR={there}"],
-                           check=True)
-        elif kind == "dam":
-            subprocess.run([plugin / "protocols" / "dam-v2.2_to_hub_bridge.exe", "-install", file, there], check=True)
-        for needed, owner in entry.get("uses", {}).items():
-            install(owner)
-            shutil.copy(next(folder(owner).rglob(needed)), there)
+        if f"conf=\"{known(name)['name']}\"" not in output:
+            sys.exit(f"{name} is not installed")
+
+
+def known(name):
+    return next(entry for entry in catalog if entry["id"] == name)["engine"]
 
 
 def engine(name, *more):
-    """What the catalog has of an engine, as arguments of cutechess-cli."""
-    has = next(e for e in catalog if e["id"] == name)["engine"]
-    there = folder(name)
-    command = there / has["command"]
-    return ["-engine", f"name={has['name']}", f"cmd={command}", f"proto={has['protocol']}",
-            f"dir={there / has.get('workingDirectory', '.')}", *(f"arg={a}" for a in has.get("arguments", [])),
-            *(f"option.{o['name']}={str(o['value']).lower()}" for o in has.get("options", [])), *more]
+    return ["-engine", f"conf={known(name)['name']}", *more]
 
 
 def hub():
@@ -128,7 +92,7 @@ def checkerboard():
     # An engine that doesn't start says why.
     alone = package / "alone"
     alone.mkdir(exist_ok=True)
-    shutil.copy(next(folder("darkhorse").glob("DarkHorse*.dll")), alone / "alone.dll")
+    shutil.copy(next(package.glob("engines/darkhorse-*/DarkHorse*.dll")), alone / "alone.dll")
     output = run("-engine", "name=Alone", "proto=cb", f"cmd={alone / 'alone.dll'}", *engine("cake"),
                  "-each", "tc=3+0.1", "-variant", "checkers", "-debug")
     print(output, flush=True)
@@ -176,7 +140,7 @@ def dam():
           "-variant", "international", "-maxmoves", 8, "-games", 2, "-repeat", *openings)
 
 
-print(run("-version"))
+print(run("-version"), run("-install"))
 # Each of them, so that one run shows all that is wrong
 failures = []
 for part in (hub, *((checkerboard, dam) if windows else ()), damexchange):

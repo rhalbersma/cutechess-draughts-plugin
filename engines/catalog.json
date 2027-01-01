@@ -151,7 +151,8 @@
 		"variants": ["international"],
 		"url": "https://hjetten.home.xs4all.nl/dam227.exe",
 		"sha256": "31e5aca6425cf54ef6fd832d9d97ea6d3942b4a6a9fdf0d300df283abd77f1e3",
-		"kind": "dam",
+		"kind": "other",
+		"installer": { "command": "protocols/dam-v2.2_to_hub_bridge", "arguments": [ "-install" ] },
 		"engine": {
 			"name": "Dam 2.2",
 			"command": "DAM.EXE",

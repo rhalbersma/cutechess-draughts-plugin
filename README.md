@@ -10,14 +10,14 @@ A plug-in with which [Cute Chess](https://github.com/cutechess/cutechess) plays 
 engines. Cute Chess runs the match, keeps the clocks and does the statistics; the plug-in knows the games.
 
 It is under construction, and there is no release yet. It needs a Cute Chess that can load plug-ins, which for now is the
-branch [plugins](https://github.com/rhalbersma/cutechess/tree/plugins) of a fork. [The guide](doc/guide.md) says how to play
+branch [draughts](https://github.com/rhalbersma/cutechess/tree/draughts) of a fork. [The guide](doc/guide.md) says how to play
 a match.
 
 | Folder | What is in it |
 |---|---|
 | `referee` | `dref`, which knows the rules, from [ludi-dref](https://github.com/rhalbersma/ludi-dref). It is added to a release |
 | `protocols` | the bridges, with which Cute Chess speaks UCI and an engine its own protocol |
-| `engines` | `catalog.json`, the engines that are known to work, each with the website of its author |
+| `engines` | `catalog.json`, the engines that `cutechess-cli -install` installs from the websites of their authors |
 | `openings` | ballots to start games from, for several variants |
 
 ## Protocols

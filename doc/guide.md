@@ -11,8 +11,17 @@ line says that the command goes on at the next line. On Linux that is `\`.
 
 ## Engines
 
-Download an engine from the website of its author. `plugins\draughts\engines\catalog.json` has the websites of the ones
-that are known to work. Then write it in a file `engines.json` beside `cutechess-cli`:
+Cute Chess installs engines from the websites of their authors, and adds them to its file `engines.json`:
+
+```bat
+cutechess-cli -install
+cutechess-cli -install scan anadam
+```
+
+The first line shows which engines there are, for which games. Each engine gets a folder of its own in the folder `engines`
+beside `engines.json`. Cute Chess refuses a download that is not the one that the plug-in was tested with.
+
+For any other engine, write it in `engines.json` beside `cutechess-cli` yourself:
 
 ```json
 [
@@ -59,7 +68,7 @@ what you want, after `-each` for all engines or after `-engine` for one:
 | `option.dbmbytes=1024` | the memory for endgame databases, in MB |
 
 Not every engine has every option. `-debug` shows what an engine has. GuiNN and Dark Horse need a file of KingsRow,
-`egdb64.dll`, beside their own.
+`egdb64.dll`, beside their own. `-install` puts it there, and installs KingsRow for it.
 
 CheckerBoard cannot say which game an engine plays. So every engine for it accepts `checkers`, `checkers-giveaway` and
 `checkers-breakthrough`, and only one that was made for the last two plays them well.

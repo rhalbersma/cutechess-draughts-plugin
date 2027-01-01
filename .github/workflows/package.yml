@@ -23,7 +23,7 @@ env:
   # The bridges to engines for CheckerBoard and to programs with DamExchange
   LUDI_DCTL: 8b822577a7be95f034f9f5434021acfd2e0bd3e9
   # Cute Chess with plug-ins
-  CUTECHESS: bd110eeb5f52b4e3c4b7573495192270db40d31e
+  CUTECHESS: a091a54c8fbeee2451b5c90173052d544bfb4681
 
 jobs:
     bridges:
@@ -85,23 +85,22 @@ jobs:
               uses: jurplel/install-qt-action@48d3ad6db93f3627c8ee7a0454bc6f3744f7e730 # v4.3.1
               with:
                 version: 6.8.3
-                modules: 'qt5compat'
 
             - name: build
               shell: bash
               run: |
                   cmake -S . -B build -DWITH_TESTS=ON
-                  cmake --build build --config Release --parallel 2 --target cli test_plugin nim
+                  cmake --build build --config Release --parallel 2 --target cli test_plugin test_engineinstaller nim
 
             - name: test
               shell: bash
-              run: QT_QPA_PLATFORM=offscreen ctest --test-dir build -C Release -R plugin --output-on-failure --no-tests=error
+              run: QT_QPA_PLATFORM=offscreen ctest --test-dir build -C Release -R "plugin|installer" --output-on-failure --no-tests=error
 
             - name: put it together
               shell: bash
               run: |
                   mkdir out
-                  cp build/Release/cutechess-cli.exe COPYING "$QT_ROOT_DIR"/bin/{Qt6Core,Qt6Core5Compat}.dll out
+                  cp build/Release/cutechess-cli.exe COPYING "$QT_ROOT_DIR/bin/Qt6Core.dll" out
                   # Beside the program, so that nobody has to install the run-time library of Visual C++.
                   redist=$(ls -d "/c/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Redist/MSVC"/14.*/x64/Microsoft.VC143.CRT | tail -1)
                   cp "$redist"/{msvcp140,msvcp140_1,msvcp140_2,vcruntime140,vcruntime140_1}.dll out

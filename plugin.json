@@ -22,5 +22,6 @@
 				"dxp"
 			]
 		}
-	}
+	},
+	"engines": "engines/catalog.json"
 }
