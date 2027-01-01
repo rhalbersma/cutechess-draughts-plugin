@@ -146,8 +146,7 @@ jobs:
                   cp parts/bridges-x64/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb_to_hub_bridge.exe
                   cp parts/bridges-Win32/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb-32_to_hub_bridge.exe
                   cp parts/bridges-x64/example.dxp_to_hub_bridge.exe zip/draughts/protocols/dxp_to_hub_bridge.exe
-                  cp -r plugin.json engines openings COPYING README.md zip/draughts
-                  cp parts/bridges-x64/LICENSE_1_0.txt zip/draughts
+                  cp -r plugin.json engines openings LICENSE_1_0.txt README.md zip/draughts
                   ls -lR zip
 
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

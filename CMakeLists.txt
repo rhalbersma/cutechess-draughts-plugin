@@ -10,13 +10,14 @@ project(
 # The programs are for a computer without the compiler's runtime.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set(LUDI_DREF_SHARED OFF)
+set(LUDI_DREF_PROGRAM ON)
 set(LUDI_DREF_STATIC_RUNTIME ON)
 
 include(FetchContent)
 FetchContent_Declare(
     ludi-dref
     GIT_REPOSITORY https://github.com/rhalbersma/ludi-dref.git
-    GIT_TAG 4e50f2530ffaab0c717e82ec6b634e0f5d728d15
+    GIT_TAG f1454e5c1340e72d0940e8f4dacf98fd026551d8
     SYSTEM
 )
 FetchContent_MakeAvailable(ludi-dref)

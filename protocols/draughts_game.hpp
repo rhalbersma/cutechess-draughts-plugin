@@ -1,5 +1,7 @@
 //          Copyright Rein Halbersma 2027.
-// Distributed under the GNU General Public License, version 3 or later.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
 
 #ifndef PROTOCOLS_DRAUGHTS_GAME_HPP
 #define PROTOCOLS_DRAUGHTS_GAME_HPP
@@ -21,7 +23,6 @@ class draughts_game
         };
 
         std::unique_ptr<dref_game, destroy> m_game;
-        int m_ply_count = 0;
 
         [[nodiscard]] static auto text_of(auto const& write)
                 -> std::string
@@ -40,7 +41,6 @@ public:
 
         draughts_game(draughts_game const& other)
                 : m_game(dref_clone(other.m_game.get()))
-                , m_ply_count(other.m_ply_count)
         {}
 
         draughts_game(draughts_game&&)                         = default;
@@ -64,14 +64,7 @@ public:
                 }
                 auto text = text_of([&](char* t, int size) -> int { return dref_move_text(m_game.get(), index, DREF_HUB, t, size); });
                 static_cast<void>(dref_make(m_game.get(), index));
-                ++m_ply_count;
                 return text;
-        }
-
-        [[nodiscard]] auto ply_count() const
-                -> int
-        {
-                return m_ply_count;
         }
 
         // The argument of pos.

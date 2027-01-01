@@ -3,7 +3,7 @@
   "version-string": "0.1.0",
   "description": "Draughts for Cute Chess",
   "homepage": "https://github.com/rhalbersma/cutechess-draughts-plugin",
-  "license": "GPL-3.0-or-later",
+  "license": "BSL-1.0",
   "dependencies": [
     "boost-accumulators",
     "boost-algorithm",

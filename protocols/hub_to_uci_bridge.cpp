@@ -1,5 +1,7 @@
 //          Copyright Rein Halbersma 2027.
-// Distributed under the GNU General Public License, version 3 or later.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
 
 // Has a draughts engine play for a program that speaks UCI.
 //
@@ -13,7 +15,6 @@
 #include "child_process.hpp"     // child_process
 #include "draughts_game.hpp"     // draughts_game
 #include "mailbox.hpp"           // mailbox
-#include "time_manager.hpp"      // clock_state, time_manager
 #include <ludi/dctl/ui/hub.hpp>  // line, quoted, read_number, read_seconds
 #include <ludi/dref.h>           // dref_*
 #include <algorithm>             // any_of, equal, max, replace
@@ -67,7 +68,7 @@ struct program
         fs::path command;
         std::vector<fs::path> arguments;
         fs::path directory   = fs::current_path();
-        bool divides_time    = false; // for an engine that does not know how to do that itself
+        bool needs_limit     = false; // for an engine that does not watch its clock
 };
 
 // A bridge to Hub in the folder of this program.
@@ -134,7 +135,7 @@ struct program
         auto p         = program();
         p.command      = find_bridge(folder, is_for_32_bits(library) ? "cb-32_to_hub_bridge" : "cb_to_hub_bridge");
         p.arguments    = {library};
-        p.divides_time = true;
+        p.needs_limit  = true;
         // Without a folder of its own the caller has this program start in that for temporary files.
         if (fs::equivalent(fs::current_path(), fs::temp_directory_path())) {
                 auto const own = library.parent_path();
@@ -210,7 +211,7 @@ class bridge
 {
         mailbox<news>* m_inbox;
         child_process* m_engine;
-        std::optional<time_manager> m_time;
+        bool m_needs_limit;
 
         std::map<std::string, std::string> m_parameters; // as the engine has them
         int m_variant         = -1;                       // of the referee
@@ -479,15 +480,6 @@ class bridge
                 }
                 if (auto const move_time = number("movetime"); move_time) {
                         result += " move-time=" + seconds(*move_time);
-                } else if (time and m_time) {
-                        auto const other = number(is_white ? "btime" : "wtime").value_or(*time);
-                        auto const plan  = (*m_time)({.time_left = *time, .increment = increment, .moves_left = moves, .opponent_time_left = other, .ply_count = m_game->ply_count()});
-                        result += " average=" + seconds(plan.optimum);
-                        // An engine that gets very little time is not stopped, as it may not have found any move yet.
-                        constexpr auto shortest_limit = 20;
-                        if (plan.limit >= shortest_limit) {
-                                m_limit = clock::now() + std::chrono::milliseconds(plan.limit);
-                        }
                 } else if (time) {
                         if (moves > 0) {
                                 result += std::format(" moves={}", moves);
@@ -496,6 +488,12 @@ class bridge
                         result += " time=" + seconds(*time - increment);
                         if (increment > 0) {
                                 result += " inc=" + seconds(increment);
+                        }
+                        // One move takes at most three quarters of what is left. An engine that gets very little time is not stopped,
+                        // as it may not have found any move yet.
+                        constexpr auto shortest_limit = 20;
+                        if (auto const limit = *time - (*time / 4); m_needs_limit and limit >= shortest_limit) {
+                                m_limit = clock::now() + std::chrono::milliseconds(limit);
                         }
                 }
                 return result == "level" ? "level infinite" : result;
@@ -532,9 +530,6 @@ class bridge
                 } else if (first == "ucinewgame") {
                         initialize();
                         tell("new-game");
-                        if (m_time) {
-                                m_time->new_game();
-                        }
                 } else if (first == "position") {
                         set_position(words);
                 } else if (first == "go") {
@@ -561,15 +556,11 @@ class bridge
         }
 
 public:
-        bridge(mailbox<news>* inbox, child_process* engine, bool divides_time)
+        bridge(mailbox<news>* inbox, child_process* engine, bool needs_limit)
                 : m_inbox(inbox)
                 , m_engine(engine)
-        {
-                constexpr auto overhead = 10;
-                if (divides_time) {
-                        m_time.emplace(overhead);
-                }
-        }
+                , m_needs_limit(needs_limit)
+        {}
 
         void run()
         {
@@ -609,7 +600,7 @@ void play(program const& p)
                 inbox.push(from_caller("quit"));
         }).detach();
 
-        bridge(&inbox, &engine, p.divides_time).run();
+        bridge(&inbox, &engine, p.needs_limit).run();
 
         constexpr auto patience = 2000U;
         engine.send("quit");

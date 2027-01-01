@@ -30,5 +30,5 @@ The bridges for CheckerBoard and DamExchange come from [ludi-dctl](https://githu
 
 ## License
 
-GNU General Public License, version 3 or later: see [COPYING](COPYING). The engines are not part of this package, and have
-the conditions of their authors. Who made the openings is in the `COPYRIGHT.txt` of each folder.
+[Boost Software License, Version 1.0](LICENSE_1_0.txt). The engines are not part of this package, and have the conditions
+of their authors. Who made the openings is in the `COPYRIGHT.txt` of each folder.
