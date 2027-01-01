@@ -6,6 +6,7 @@
 #ifndef PROTOCOLS_CHILD_PROCESS_HPP
 #define PROTOCOLS_CHILD_PROCESS_HPP
 
+#include <chrono>       // milliseconds
 #include <cstddef>      // size_t
 #include <filesystem>   // path
 #include <optional>     // nullopt, optional
@@ -21,15 +22,17 @@
 #endif
 #include <windows.h>
 #else
-#include <cerrno>     // EINTR, errno
-#include <csignal>    // SIGKILL, SIGPIPE, SIG_DFL, SIG_IGN, signal
+#include <algorithm>  // max
+#include <array>      // array
+#include <csignal>    // SIGKILL, SIGPIPE, SIG_IGN, kill, sigaddset, sigemptyset, signal, sigset_t
 #include <fcntl.h>    // FD_CLOEXEC, F_SETFD, fcntl
-#include <sys/wait.h> // waitpid
-#include <unistd.h>   // _exit, chdir, close, dup2, execvp, fork, pipe, read, write
-#ifdef __linux__
-#include <sys/prctl.h> // PR_SET_PDEATHSIG, prctl
+#include <spawn.h>    // posix_spawnp
+#include <sys/wait.h> // WNOHANG, waitpid
+#include <thread>     // sleep_for
+#include <unistd.h>   // STDIN_FILENO, STDOUT_FILENO, close, environ, pid_t, pipe, read, ssize_t, write
 #endif
-#endif
+
+namespace protocols {
 
 // Another program, which gets lines on its standard input, and of which the standard output is read line by line. Its standard
 // error is that of this program. It ends no later than this one.
@@ -99,12 +102,7 @@ class child_process
                 auto count = DWORD(0);
                 return ReadFile(m_output, data, static_cast<DWORD>(size), &count, nullptr) != 0 ? count : 0;
 #else
-                while (true) {
-                        auto const count = ::read(m_output, data, size);
-                        if (count >= 0 or errno != EINTR) {
-                                return count > 0 ? static_cast<std::size_t>(count) : 0;
-                        }
-                }
+                return static_cast<std::size_t>(std::max<ssize_t>(::read(m_output, data, size), 0));
 #endif
         }
 
@@ -123,8 +121,8 @@ public:
                 SetHandleInformation(m_output, HANDLE_FLAG_INHERIT, 0);
 
                 // The child belongs to a job that ends with its last handle, and so with this program, however that ends.
-                m_job       = CreateJobObjectW(nullptr, nullptr);
-                auto limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
+                m_job                                   = CreateJobObjectW(nullptr, nullptr);
+                auto limits                             = JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
                 limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
                 SetInformationJobObject(m_job, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
 
@@ -152,16 +150,23 @@ public:
                 close(process.hThread);
                 m_process = process.hProcess;
 #else
-                int input[2];
-                int output[2];
-                int failure[2];
-                if (::pipe(input) != 0 or ::pipe(output) != 0 or ::pipe(failure) != 0) {
+                auto input  = std::array<int, 2>();
+                auto output = std::array<int, 2>();
+                if (::pipe(input.data()) != 0) {
                         throw std::runtime_error("no pipe");
                 }
-                for (auto const h : {input[1], output[0], failure[0], failure[1]}) {
+                if (::pipe(output.data()) != 0) {
+                        close(input[0]);
+                        close(input[1]);
+                        throw std::runtime_error("no pipe");
+                }
+                m_input  = input[1];
+                m_output = output[0];
+                for (auto const h : {input[0], input[1], output[0], output[1]}) {
                         ::fcntl(h, F_SETFD, FD_CLOEXEC);
                 }
-                auto texts = std::vector<std::string>{command.string()};
+                auto texts = std::vector<std::string>();
+                texts.push_back(command.string());
                 for (auto const& a : arguments) {
                         texts.push_back(a.string());
                 }
@@ -173,31 +178,27 @@ public:
 
                 // A program that is gone is noticed when its output ends, and not by writing to it.
                 std::signal(SIGPIPE, SIG_IGN);
-                m_process = ::fork();
-                if (m_process == 0) {
-#ifdef __linux__
-                        ::prctl(PR_SET_PDEATHSIG, SIGKILL);
-#endif
-                        std::signal(SIGPIPE, SIG_DFL);
-                        ::dup2(input[0], 0);
-                        ::dup2(output[1], 1);
-                        ::close(input[0]);
-                        ::close(output[1]);
-                        if (::chdir(directory.c_str()) == 0) {
-                                ::execvp(argv.front(), argv.data());
-                        }
-                        auto const error = errno;
-                        ::_exit(::write(failure[1], &error, sizeof(error)) < 0 ? 2 : 1);
-                }
-                ::close(input[0]);
-                ::close(output[1]);
-                ::close(failure[1]);
-                m_input          = input[1];
-                m_output         = output[0];
-                auto error       = 0;
-                auto const count = ::read(failure[0], &error, sizeof(error));
-                ::close(failure[0]);
-                if (m_process < 0 or count > 0) {
+                auto signals = sigset_t();
+                ::sigemptyset(&signals);
+                ::sigaddset(&signals, SIGPIPE);
+
+                auto attributes = posix_spawnattr_t();
+                ::posix_spawnattr_init(&attributes);
+                ::posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_SETSIGDEF); // what it starts ends with it
+                ::posix_spawnattr_setsigdefault(&attributes, &signals);
+                auto actions = posix_spawn_file_actions_t();
+                ::posix_spawn_file_actions_init(&actions);
+                ::posix_spawn_file_actions_adddup2(&actions, input[0], STDIN_FILENO);
+                ::posix_spawn_file_actions_adddup2(&actions, output[1], STDOUT_FILENO);
+                ::posix_spawn_file_actions_addchdir_np(&actions, directory.c_str());
+                auto const error = ::posix_spawnp(&m_process, argv.front(), &actions, &attributes, argv.data(), environ);
+                ::posix_spawn_file_actions_destroy(&actions);
+                ::posix_spawnattr_destroy(&attributes);
+                close(input[0]);
+                close(output[1]);
+                if (error != 0) {
+                        close(m_input);
+                        close(m_output);
                         throw std::runtime_error("cannot start " + command.string() + ": " + std::error_code(error, std::generic_category()).message());
                 }
 #endif
@@ -220,7 +221,7 @@ public:
         auto operator=(child_process const&) -> child_process& = delete;
         auto operator=(child_process&&) -> child_process&      = delete;
 
-        void send(std::string_view line)
+        void send(std::string_view line) const
         {
                 auto text = std::string(line) + '\n';
                 for (auto rest = std::string_view(text); m_input != none and not rest.empty();) {
@@ -231,9 +232,6 @@ public:
                         }
 #else
                         auto const count = ::write(m_input, rest.data(), rest.size());
-                        if (count < 0 and errno == EINTR) {
-                                continue;
-                        }
                         if (count < 0) {
                                 return;
                         }
@@ -255,7 +253,7 @@ public:
         [[nodiscard]] auto receive()
                 -> std::optional<std::string>
         {
-                constexpr auto size = std::size_t(4096);
+                constexpr auto size = 4096UZ;
                 while (true) {
                         if (auto const end = m_text.find('\n'); end != std::string::npos) {
                                 auto line = m_text.substr(0, end);
@@ -276,23 +274,25 @@ public:
         }
 
         // Ends it, if it did not end by itself in this time.
-        void end(unsigned milliseconds)
+        void end(std::chrono::milliseconds time) const
         {
 #ifdef _WIN32
-                if (WaitForSingleObject(m_process, milliseconds) != WAIT_OBJECT_0) {
+                if (WaitForSingleObject(m_process, static_cast<DWORD>(time.count())) != WAIT_OBJECT_0) {
                         TerminateJobObject(m_job, 1);
                 }
 #else
-                constexpr auto step = 10U;
-                for (auto waited = 0U; waited < milliseconds; waited += step) {
+                constexpr auto step = std::chrono::milliseconds(10);
+                for (auto waited = std::chrono::milliseconds(0); waited < time; waited += step) {
                         if (::waitpid(m_process, nullptr, WNOHANG) != 0) {
                                 return;
                         }
-                        ::usleep(step * 1000);
+                        std::this_thread::sleep_for(step);
                 }
-                ::kill(m_process, SIGKILL);
+                ::kill(-m_process, SIGKILL);
 #endif
         }
 };
+
+} // namespace protocols
 
 #endif // PROTOCOLS_CHILD_PROCESS_HPP

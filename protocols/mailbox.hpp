@@ -13,6 +13,8 @@
 #include <queue>              // queue
 #include <utility>            // move
 
+namespace protocols {
+
 // What some threads have for another, which waits for it.
 template<class T>
 class mailbox
@@ -20,7 +22,6 @@ class mailbox
         std::mutex m_mutex;
         std::condition_variable m_has_news;
         std::queue<T> m_items;
-        bool m_is_at_end = false;
 
         [[nodiscard]] auto pop()
                 -> std::optional<T>
@@ -36,24 +37,17 @@ class mailbox
 public:
         void push(T item)
         {
-                auto const lock = std::unique_lock(m_mutex);
+                auto const lock = std::unique_lock<std::mutex>(m_mutex);
                 m_items.push(std::move(item));
                 m_has_news.notify_one();
         }
 
-        // After this there is nothing more to come.
-        void close()
-        {
-                auto const lock = std::unique_lock(m_mutex);
-                m_is_at_end     = true;
-                m_has_news.notify_one();
-        }
-
+        // Waits for the next item.
         [[nodiscard]] auto receive()
                 -> std::optional<T>
         {
-                auto lock = std::unique_lock(m_mutex);
-                m_has_news.wait(lock, [this] -> bool { return m_is_at_end or not m_items.empty(); });
+                auto lock = std::unique_lock<std::mutex>(m_mutex);
+                m_has_news.wait(lock, [this] -> bool { return not m_items.empty(); });
                 return pop();
         }
 
@@ -61,10 +55,12 @@ public:
         [[nodiscard]] auto receive_until(std::chrono::steady_clock::time_point time)
                 -> std::optional<T>
         {
-                auto lock = std::unique_lock(m_mutex);
-                m_has_news.wait_until(lock, time, [this] -> bool { return m_is_at_end or not m_items.empty(); });
+                auto lock = std::unique_lock<std::mutex>(m_mutex);
+                m_has_news.wait_until(lock, time, [this] -> bool { return not m_items.empty(); });
                 return pop();
         }
 };
+
+} // namespace protocols
 
 #endif // PROTOCOLS_MAILBOX_HPP

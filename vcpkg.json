@@ -11,5 +11,16 @@
     "boost-container-hash",
     "boost-hash2",
     "boost-integer"
-  ]
+  ],
+  "default-features": [
+    "test"
+  ],
+  "features": {
+    "test": {
+      "description": "Build the Boost.Test-based unit tests",
+      "dependencies": [
+        "boost-test"
+      ]
+    }
+  }
 }

@@ -10,6 +10,9 @@
 #include <cstddef>     // size_t
 #include <memory>      // unique_ptr
 #include <string>      // string
+#include <vector>      // vector
+
+namespace protocols {
 
 // A game of the referee, for its moves and its positions in the notation of Hub.
 class draughts_game
@@ -28,10 +31,9 @@ class draughts_game
                 -> std::string
         {
                 auto const size = write(nullptr, 0) + 1;
-                auto text       = std::string(static_cast<std::size_t>(size), '\0');
+                auto text       = std::vector<char>(static_cast<std::size_t>(size));
                 static_cast<void>(write(text.data(), size));
-                text.pop_back();
-                return text;
+                return {text.data()};
         }
 
 public:
@@ -80,5 +82,7 @@ public:
                 return text_of([&](char* t, int size) -> int { return dref_squares(m_game.get(), t, size); }).starts_with('W');
         }
 };
+
+} // namespace protocols
 
 #endif // PROTOCOLS_DRAUGHTS_GAME_HPP
