@@ -21,7 +21,7 @@ concurrency:
 
 env:
   # The bridges to engines for CheckerBoard and to programs with DamExchange
-  LUDI_DCTL: 8b822577a7be95f034f9f5434021acfd2e0bd3e9
+  LUDI_DCTL: 880423ca14fc90f611df6514db284acfdbaadf3d
   # Cute Chess with plug-ins
   CUTECHESS: a091a54c8fbeee2451b5c90173052d544bfb4681
 
