@@ -3,7 +3,7 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-# The manual, built from the README and doc/: as a website by the pages workflow, and as files for the package by the
+# The manual, built from doc/: as a website by the pages workflow, and as files for the package by the
 # package workflow, which sets OFFLINE. tools/mkdocs_hooks.py shows each command for three command lines.
 
 site_name: Draughts for Cute Chess
@@ -20,7 +20,7 @@ hooks:
   - tools/mkdocs_hooks.py
 
 nav:
-  - Overview: index.md
+  - Introduction: index.md
   - Guide: guide.md
   - Coming from another program: migration.md
 

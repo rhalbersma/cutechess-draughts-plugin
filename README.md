@@ -6,15 +6,19 @@
 [![Standard](https://img.shields.io/badge/c%2B%2B-23-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B#Standardization)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rhalbersma/cutechess-draughts-extension/badge)](https://scorecard.dev/viewer/?uri=github.com/rhalbersma/cutechess-draughts-extension)
 
-An extension with which [Cute Chess](https://github.com/cutechess/cutechess) plays matches between draughts and checkers
-engines. Cute Chess runs the match, keeps the clocks and does the statistics; the extension knows the games.
+An extension with which [Cute Chess](https://cutechess.com/) plays matches between draughts and checkers engines: 12 variants, each
+also as giveaway and as breakthrough, and engines for Hub, CheckerBoard and DamExchange. Cute Chess runs the match, keeps the clocks
+and does the statistics; the extension knows the games.
 
 It is under construction, and there is no release yet. It needs a Cute Chess that can load extensions, which for now is the
 branch [draughts](https://github.com/rhalbersma/cutechess/tree/draughts) of a fork.
 
-[The manual](https://rhalbersma.github.io/cutechess-draughts-extension/) has each command for the Command Prompt, PowerShell and bash, with a button to copy it. A release has it
-too, in `manual\index.html`. It is made of the files here: [the guide](doc/guide.md) says how to play
-a match, and for who knows the matches of CheckerBoard, Hub or Tmgr, [this](doc/migration.md) has the same ones here.
+**[Read the manual](https://rhalbersma.github.io/cutechess-draughts-extension/)**, which has each command for the
+Command Prompt, PowerShell and bash, with a button to copy it. A release has it too, in `manual\index.html`. It is made of the files here:
+
+- [Introduction](doc/index.md): what Cute Chess is, what this extension adds to it, and the variants and engines
+- [Guide](doc/guide.md): how to install it and play a match
+- [Coming from another program](doc/migration.md): the matches of CheckerBoard, Hub and Tmgr in Cute Chess
 
 | Folder | What is in it |
 |---|---|
@@ -27,43 +31,8 @@ a match, and for who knows the matches of CheckerBoard, Hub or Tmgr, [this](doc/
 
 A release has `matchreport` too, with which BayesElo makes ratings from the games of matches.
 
-## Protocols
-
-| In Cute Chess | For | Through |
-|---|---|---|
-| `proto=hub` | engines that speak [Hub](https://github.com/rhalbersma/hub) | `hub_to_uci_bridge` |
-| `proto=cb` | engines for [CheckerBoard](https://github.com/eygilbert/CheckerBoard), of 32 or 64 bits | `cb_to_uci_bridge` or `cb-32_to_uci_bridge` |
-| `proto=dxp` | a program with DamExchange, whether it waits for a connection or makes one, and Dam 2.2 | `dxp_to_uci_bridge`, and `dam-v2.2_to_uci_bridge` for Dam |
-
-`dxp_to_hub_bridge` is not for Cute Chess: with it, [Tmgr](doc/migration.md#a-program-with-damexchange-in-tmgr) and other programs for
-Hub can play against a program with DamExchange.
-
-The rules, and what speaks to engines for CheckerBoard and with DamExchange, come from [ludi-dctl](https://github.com/rhalbersma/ludi-dctl).
-
-## Variants
-
-`international`, `killer`, `frisian` and `frysk` on 10x10, and `checkers`, `italian`, `pool`, `spanish`, `russian`,
-`brazilian`, `czech` and `thai` on 8x8. Each also has a `-giveaway` and a `-breakthrough`, such as `checkers-giveaway`.
-
-`cutechess-cli -install` has engines for these, from the websites of their authors:
-
-| Variant | Engines |
-|---|---|
-| `international` | Scan, KingsRow International, Pandora, AnaDam, Tavola, Dam 2.2 |
-| `international-giveaway` | Scan |
-| `international-breakthrough` | Scan |
-| `killer` | Scan |
-| `frisian` | Scan, Run Fryske |
-| `checkers` | Cake 1.89k and 1.81, KingsRow, GuiNN, Dark Horse, Simple Checkers, Easy Checkers, Kallisto Checkers |
-| `checkers-giveaway` | Suicidal Cake, Kallisto Checkers Losers |
-| `checkers-breakthrough` | Kingscourt Cake |
-| `italian` | KingsRow Italian, Dama Italiana |
-| `pool` | Kallisto |
-| `russian` | Kallisto, KestoG, Marinochka |
-| `russian-giveaway` | Kallisto Losers |
-| `brazilian` | Kallisto |
-
-All of them run on Windows. Scan, Pandora and AnaDam have a version for Linux too, and Scan one for macOS.
+The rules, and what speaks to engines for CheckerBoard and with DamExchange, come from
+[ludi-dctl](https://github.com/rhalbersma/ludi-dctl).
 
 ## Continuous Integration
 

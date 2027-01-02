@@ -5,19 +5,14 @@
 
 """MkDocs hooks that let the Markdown read the same on GitHub and in the manual.
 
-The manual has README.md as its index and the files under docs_dir as its other pages. A relative link is written for
-GitHub, against the file it sits in, so each one is pointed at the page of the manual for that file, or at the file on
-GitHub where the manual has none.
+The manual is the files under docs_dir. A relative link to any other file is pointed at that file on GitHub.
 
 A command is written once, for the Command Prompt of Windows, in a fence with the language bat. The manual shows it in
 three tabs: as written, for PowerShell and for bash.
 """
 
 import pathlib
-import posixpath
 import re
-
-from mkdocs.structure.files import File
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GITHUB = "https://github.com/rhalbersma/cutechess-draughts-extension/"
@@ -48,29 +43,16 @@ def tabs(fence):
     return "\n".join(shown)
 
 
-def on_files(files, config):
-    files.append(File.generated(config, "index.md", abs_src_path=str(ROOT / "README.md")))
-    return files
-
-
 def on_page_markdown(markdown, page, config, files):
-    docs = pathlib.Path(config["docs_dir"]).resolve().relative_to(ROOT).as_posix()
+    docs = pathlib.Path(config["docs_dir"]).resolve()
+    here = (docs / page.file.src_uri).parent
 
-    def in_repository(uri):
-        return "README.md" if uri == "index.md" else f"{docs}/{uri}"
-
-    served = {in_repository(f.src_uri): f.src_uri for f in files.documentation_pages()}
-    here = posixpath.dirname(in_repository(page.file.src_uri))
-
-    # A link to no file at all is left as written, for --strict to report.
+    # A link to a page, or to no file at all, is left as written, for MkDocs to resolve or report.
     def relink(link):
-        target = posixpath.normpath(posixpath.join(here, link.group(1)))
-        if target in served:
-            target = posixpath.relpath(served[target], posixpath.dirname(page.file.src_uri) or ".")
-        elif (ROOT / target).exists():
-            target = f"{GITHUB}{'tree' if (ROOT / target).is_dir() else 'blob'}/main/{target}"
-        else:
+        target = (here / link.group(1)).resolve()
+        if target.is_relative_to(docs) or not target.exists():
             return link.group(0)
-        return f"]({target}{link.group(2) or ''})"
+        kind = "tree" if target.is_dir() else "blob"
+        return f"]({GITHUB}{kind}/main/{target.relative_to(ROOT).as_posix()}{link.group(2) or ''})"
 
     return COMMAND.sub(tabs, LINK.sub(relink, markdown))

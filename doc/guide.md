@@ -60,7 +60,7 @@ cutechess-cli ^
   -pgnout games.pdn
 ```
 
-[The README](../README.md#variants) has the other variants. `-concurrency 4` plays four games at a time, `-help` shows
+[The introduction](index.md#variants) has the other variants. `-concurrency 4` plays four games at a time, `-help` shows
 all options, and Ctrl+C stops the match.
 
 ## Ratings

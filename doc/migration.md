@@ -8,7 +8,7 @@ PowerShell and bash too.
 | | CheckerBoard | Hub | Tmgr | Cute Chess |
 |---|---|---|---|---|
 | Engines for | CheckerBoard | Hub | Hub | both, and DamExchange |
-| Games | each 8x8 game that an engine plays | international, Frisian | international | [36 on 8x8 and 10x10](../README.md#variants) |
+| Games | each 8x8 game that an engine plays | international, Frisian | international | [36 on 8x8 and 10x10](index.md#variants) |
 | Engines in a match | 2 | 1, against itself or you | 2 | 2 or more |
 | Games at the same time | 1 | 1 | as many as you want | as many as you want |
 | Settings are in | its menus | `hub.ini`, `engine.ini` | `tmgr.ini` | the command, `engines.json` |
