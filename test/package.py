@@ -55,7 +55,7 @@ def match(games, *arguments, **keywords):
 
 
 def install():
-    output = run("-install-all", timeout=1800)
+    output = run("-install", extension / "engines" / "catalog.json", timeout=1800)
     print(output, flush=True)
     missing = [entry["id"] for entry in catalog if f"conf=\"{entry['engine']['name']}\"" not in output]
     if missing:
