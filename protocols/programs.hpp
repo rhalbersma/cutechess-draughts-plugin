@@ -90,13 +90,13 @@ struct program
         auto file       = std::ifstream(library, std::ios::binary);
         auto const byte = [&] -> std::uint32_t { return static_cast<std::uint32_t>(file.get()); };
         file.seekg(place_of_offset);
-        auto offset = std::uint32_t(0);
-        for (auto shift = 0; shift < 32; shift += 8) { // NOLINT(readability-magic-numbers): the bits of four bytes
+        auto offset = static_cast<std::uint32_t>(0);
+        for (auto shift = 0U; shift < 32U; shift += 8U) { // NOLINT(readability-magic-numbers): the bits of four bytes
                 offset |= byte() << shift;
         }
         file.seekg(static_cast<std::streamoff>(offset) + size_of_mark);
         auto const low = byte();
-        return file.good() and (low | (byte() << 8)) == i386; // NOLINT(readability-magic-numbers): the bits of a byte
+        return file.good() and (low | (byte() << 8U)) == i386; // NOLINT(readability-magic-numbers): the bits of a byte
 }
 
 // An engine for CheckerBoard looks for its files in the folder of CheckerBoard, of which its own may be the folder engines.
