@@ -336,17 +336,118 @@
 		}
 	},
 	{
-		"id": "kestog",
-		"version": "1.1",
+		"id": "kallisto",
+		"version": "4",
 		"platform": "windows",
-		"website": "http://www.fierz.ch/download.php",
+		"website": "https://igorkorshunov.narod.ru/Draughts/",
 		"variants": ["russian"],
-		"url": "http://www.fierz.ch/KestoG.zip",
-		"sha256": "87551acaef0d12d85695377fe73171e24f675ee60e2e2527409f04f5b3abb2b3",
-		"kind": "archive",
+		"url": "https://igorkorshunov.narod.ru/Draughts/Kallisto4.rar",
+		"sha256": "ee637706c18eeba90acfd5a01d188d76d24d6940cf558f94fcc408421f44abea",
+		"kind": "other",
+		"installer": { "command": "unrar/unrar", "arguments": ["x", "-o+", "-inul"] },
 		"engine": {
-			"name": "KestoG 1.1",
-			"command": "KestoG.dll",
+			"name": "Kallisto 4",
+			"command": "Engines/Kallisto_4.dll",
+			"protocol": "cb",
+			"arguments": ["russian"]
+		}
+	},
+	{
+		"id": "kallisto-brazil",
+		"version": "4",
+		"platform": "windows",
+		"website": "https://igorkorshunov.narod.ru/Draughts/",
+		"variants": ["brazilian"],
+		"url": "https://igorkorshunov.narod.ru/Draughts/Kallisto4.rar",
+		"sha256": "ee637706c18eeba90acfd5a01d188d76d24d6940cf558f94fcc408421f44abea",
+		"kind": "other",
+		"installer": { "command": "unrar/unrar", "arguments": ["x", "-o+", "-inul"] },
+		"engine": {
+			"name": "Kallisto 4 Brazil",
+			"command": "Engines/Kallisto_4_brazil.dll",
+			"protocol": "cb",
+			"arguments": ["brazilian"]
+		}
+	},
+	{
+		"id": "kallisto-pool",
+		"version": "4",
+		"platform": "windows",
+		"website": "https://igorkorshunov.narod.ru/Draughts/",
+		"variants": ["pool"],
+		"url": "https://igorkorshunov.narod.ru/Draughts/Kallisto4.rar",
+		"sha256": "ee637706c18eeba90acfd5a01d188d76d24d6940cf558f94fcc408421f44abea",
+		"kind": "other",
+		"installer": { "command": "unrar/unrar", "arguments": ["x", "-o+", "-inul"] },
+		"engine": {
+			"name": "Kallisto 4 Pool",
+			"command": "Engines/Kallisto_4_pool.dll",
+			"protocol": "cb",
+			"arguments": ["pool"]
+		}
+	},
+	{
+		"id": "kallisto-losers",
+		"version": "1.46",
+		"platform": "windows",
+		"website": "https://igorkorshunov.narod.ru/Draughts/",
+		"variants": ["russian-giveaway"],
+		"url": "https://igorkorshunov.narod.ru/Draughts/Kallisto4.rar",
+		"sha256": "ee637706c18eeba90acfd5a01d188d76d24d6940cf558f94fcc408421f44abea",
+		"kind": "other",
+		"installer": { "command": "unrar/unrar", "arguments": ["x", "-o+", "-inul"] },
+		"engine": {
+			"name": "Kallisto Losers 1.46",
+			"command": "Engines/Kallisto_losers_1_46.dll",
+			"protocol": "cb",
+			"arguments": ["russian-giveaway"]
+		}
+	},
+	{
+		"id": "kallisto-checkers",
+		"version": "1.13",
+		"platform": "windows",
+		"website": "https://igorkorshunov.narod.ru/Draughts/",
+		"variants": ["checkers"],
+		"url": "https://igorkorshunov.narod.ru/Draughts/Kallisto4.rar",
+		"sha256": "ee637706c18eeba90acfd5a01d188d76d24d6940cf558f94fcc408421f44abea",
+		"kind": "other",
+		"installer": { "command": "unrar/unrar", "arguments": ["x", "-o+", "-inul"] },
+		"engine": {
+			"name": "Kallisto Checkers 1.13",
+			"command": "Engines/Kallisto_checkers_1_13.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "kallisto-checkers-losers",
+		"version": "1.13",
+		"platform": "windows",
+		"website": "https://igorkorshunov.narod.ru/Draughts/",
+		"variants": ["checkers-giveaway"],
+		"url": "https://igorkorshunov.narod.ru/Draughts/Kallisto4.rar",
+		"sha256": "ee637706c18eeba90acfd5a01d188d76d24d6940cf558f94fcc408421f44abea",
+		"kind": "other",
+		"installer": { "command": "unrar/unrar", "arguments": ["x", "-o+", "-inul"] },
+		"engine": {
+			"name": "Kallisto Checkers Losers 1.13",
+			"command": "Engines/Kallisto_checkers_losers_1_13.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "kestog",
+		"version": "1.4",
+		"platform": "windows",
+		"website": "https://igorkorshunov.narod.ru/Draughts/",
+		"variants": ["russian"],
+		"url": "https://igorkorshunov.narod.ru/Draughts/Kallisto4.rar",
+		"sha256": "ee637706c18eeba90acfd5a01d188d76d24d6940cf558f94fcc408421f44abea",
+		"kind": "other",
+		"installer": { "command": "unrar/unrar", "arguments": ["x", "-o+", "-inul"] },
+		"engine": {
+			"name": "KestoG 1.4",
+			"command": "Engines/KestoG_1_4_Moscow.dll",
 			"protocol": "cb"
 		}
 	},

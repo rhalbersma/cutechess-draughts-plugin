@@ -87,16 +87,6 @@ def checkerboard():
     match(12, *engines, "-each", "tc=3+0.1", "option.hashsize=64", "-variant", "checkers", "-maxmoves", 30,
           "-games", 2, "-repeat", "-openings", f"file={extension}/openings/checkers/3-move.epd", "format=epd", "order=random")
 
-    # The others that come with CheckerBoard, which are of 32 bits
-    for variant, first, second in (("checkers", "cake-1.81", "simple-checkers"),
-                                   ("checkers", "easy-checkers", "cake"),
-                                   ("checkers-giveaway", "suicidal-cake", "suicidal-cake"),
-                                   ("checkers-breakthrough", "kingscourt-cake", "kingscourt-cake"),
-                                   ("italian", "kingsrow-italian", "dama"),
-                                   ("russian", "kestog", "kestog")):
-        match(2, *engine(first, "name=One"), *engine(second, "name=Other"), "-each", "tc=1+0.1",
-              "-variant", variant, "-maxmoves", 30, "-games", 2)
-
     # An engine that doesn't start says why.
     alone = package / "alone"
     alone.mkdir(exist_ok=True)
@@ -120,6 +110,27 @@ def checkerboard():
         print("the hash sizes at the start:", sizes)
         if len(sizes) != 2 or sizes[0] != sizes[1] or sizes[0] == "64":
             sys.exit("an engine has the settings of another")
+
+
+# Old engines of 32 bits, which think longer than they are told
+pairs = (
+    ("checkers", "cake-1.81", "simple-checkers"),
+    ("checkers", "easy-checkers", "cake"),
+    ("checkers-giveaway", "suicidal-cake", "suicidal-cake"),
+    ("checkers-breakthrough", "kingscourt-cake", "kingscourt-cake"),
+    ("italian", "kingsrow-italian", "dama"),
+    ("checkers", "kallisto-checkers", "simple-checkers"),
+    ("checkers-giveaway", "kallisto-checkers-losers", "suicidal-cake"),
+    ("russian", "kallisto", "kestog"),
+    ("russian-giveaway", "kallisto-losers", "kallisto-losers"),
+    ("pool", "kallisto-pool", "kallisto-pool"),
+    ("brazilian", "kallisto-brazil", "kallisto-brazil"),
+)
+
+
+def old_engines(variant, first, second):
+    match(2, *engine(first, "name=One"), *engine(second, "name=Other"), "-each", "tc=3+0.3",
+          "-variant", variant, "-maxmoves", 30, "-games", 2)
 
 
 def damexchange():
@@ -161,10 +172,13 @@ def dam():
 print(run("-version"), run("-install"))
 # Each of them, so that one run shows all that is wrong
 failures = []
-for part in (install, hub, matchreport, *((checkerboard, dam) if windows else ()), damexchange):
+parts = [(install,), (hub,), (matchreport,), (damexchange,)]
+if windows:
+    parts += [(checkerboard,), *((old_engines, *pair) for pair in pairs), (dam,)]
+for part, *arguments in parts:
     try:
-        part()
+        part(*arguments)
     except (SystemExit, Exception) as failure:
-        failures.append(f"{part.__name__}: {failure!r}")
+        failures.append(f"{part.__name__} {arguments}: {failure!r}")
         print("FAILED", failures[-1], flush=True)
 sys.exit("\n".join(failures) or print("\nall is well"))

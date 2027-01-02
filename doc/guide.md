@@ -86,8 +86,30 @@ what you want, after `-each` for all engines or after `-engine` for one:
 Not every engine has every option. `-debug` shows what an engine has. GuiNN and Dark Horse need a file of KingsRow,
 `egdb64.dll`, beside their own. `-install` puts it there, and installs KingsRow for it.
 
-CheckerBoard cannot say which game an engine plays. So every engine for it accepts `checkers`, `checkers-giveaway` and
-`checkers-breakthrough`, and only one that was made for the last two plays them well.
+An engine for CheckerBoard cannot say that it plays giveaway or breakthrough. So every engine for checkers accepts
+`checkers-giveaway` and `checkers-breakthrough` too, and only one that was made for those plays them well. Some engines even say
+checkers when they play something else. For those, name the game: with `"arguments": ["brazilian"]` in `engines.json`, or with
+`arg=brazilian` after `-engine`.
+
+## Dragon
+
+`-install` cannot get [Dragon](https://mdgsoftware.nl/draughts/install.html), because its website only gives it to a browser.
+It plays international draughts:
+
+1. Download the installer with your browser, and run it.
+2. Copy the folder `C:\ProgramData\MDG Software\Dragon Dammen\endgame\drd2` into the folder `endgame` of Dragon itself, where its
+   engine looks for it.
+3. Add the engine to the list in `engines.json`, with the folder where you installed it:
+
+```json
+{
+  "name": "Dragon",
+  "command": "C:\\dragon\\dragon64r.exe",
+  "workingDirectory": "C:\\dragon",
+  "protocol": "hub",
+  "arguments": ["hub", "-enginedir", "."]
+}
+```
 
 ## Dam 2.2
 

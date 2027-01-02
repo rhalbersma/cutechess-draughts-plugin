@@ -21,9 +21,12 @@ concurrency:
 
 env:
   # The bridges to engines for CheckerBoard and to programs with DamExchange
-  LUDI_DCTL: 1d37d86fbcf86087314bfceffce85fad52e0613d
+  LUDI_DCTL: ecb64066d8f02480b6e9794960040cc3abbe75a6
   # Cute Chess with extensions
   CUTECHESS: c9dfa7f34a087ed6cb26b3cfa70a4645a8baf88b
+  # What unpacks Kallisto, which the tar of Windows cannot
+  UNRAR: 7.2.3
+  UNRAR_SHA256: 3995af0aa32b1505a566da053725551a1f0698dc42b2fdf7ba7d65db0d004e33
 
 jobs:
     bridges:
@@ -132,6 +135,16 @@ jobs:
                   cmake --build build --config Release --parallel 2
                   find build -name '*.exe' -path '*Release*'
 
+            - name: build UnRAR
+              shell: bash
+              run: |
+                  curl -sSfL -o unrar.tar.gz "https://www.rarlab.com/rar/unrarsrc-$UNRAR.tar.gz"
+                  echo "$UNRAR_SHA256 *unrar.tar.gz" | sha256sum -c
+                  tar -xzf unrar.tar.gz
+                  msbuild=$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -find 'MSBuild\**\Bin\MSBuild.exe' | head -1)
+                  "$msbuild" unrar/UnRAR.vcxproj -m -v:minimal -p:Configuration=Release -p:Platform=x64 -p:PlatformToolset=v143
+                  ls -l unrar/build/unrar64/Release
+
             - name: get the other parts
               shell: bash
               env:
@@ -144,13 +157,15 @@ jobs:
                   version=$(sed -n 's/^    VERSION \(.*\)$/\1/p' CMakeLists.txt)
                   test -n "$version"
                   echo "PACKAGE=cutechess-draughts-extension-$version-win64" >> "$GITHUB_ENV"
-                  mkdir -p zip/draughts/{referee,protocols}
+                  mkdir -p zip/draughts/{referee,protocols,unrar}
                   cp "$(find build -name dref.exe -path '*Release*' | head -1)" zip/draughts/referee
                   cp build/bin/Release/{hub_to_uci_bridge,dam-v2.2_to_hub_bridge}.exe zip/draughts/protocols
                   cp parts/bridges-x64/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb_to_hub_bridge.exe
                   cp parts/bridges-Win32/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb-32_to_hub_bridge.exe
                   cp parts/bridges-x64/example.dxp_to_hub_bridge.exe zip/draughts/protocols/dxp_to_hub_bridge.exe
                   cp parts/bridges-x64/example.matchreport.exe zip/draughts/matchreport.exe
+                  cp unrar/build/unrar64/Release/UnRAR.exe zip/draughts/unrar/unrar.exe
+                  cp unrar/license.txt zip/draughts/unrar
                   cp -r extension.json engines openings LICENSE_1_0.txt README.md CHANGELOG.md doc zip/draughts
                   ls -lR zip
 

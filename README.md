@@ -19,6 +19,7 @@ a match.
 | `protocols` | the bridges, with which Cute Chess speaks UCI and an engine its own protocol |
 | `engines` | `catalog.json`, the engines that `cutechess-cli -install` installs from the websites of their authors |
 | `openings` | ballots to start games from, for several variants |
+| `unrar` | UnRAR, with which `-install` unpacks Kallisto. It is added to a release, with its own license |
 
 A release has `matchreport` too, with which BayesElo makes ratings from the games of matches.
 
@@ -46,11 +47,14 @@ The rules, and the bridges for CheckerBoard and DamExchange, come from [ludi-dct
 | `international-breakthrough` | Scan |
 | `killer` | Scan |
 | `frisian` | Scan, Run Fryske |
-| `checkers` | Cake 1.89k and 1.81, KingsRow, GuiNN, Dark Horse, Simple Checkers, Easy Checkers |
-| `checkers-giveaway` | Suicidal Cake |
+| `checkers` | Cake 1.89k and 1.81, KingsRow, GuiNN, Dark Horse, Simple Checkers, Easy Checkers, Kallisto Checkers |
+| `checkers-giveaway` | Suicidal Cake, Kallisto Checkers Losers |
 | `checkers-breakthrough` | Kingscourt Cake |
 | `italian` | KingsRow Italian, Dama Italiana |
-| `russian` | KestoG |
+| `pool` | Kallisto |
+| `russian` | Kallisto, KestoG |
+| `russian-giveaway` | Kallisto Losers |
+| `brazilian` | Kallisto |
 
 All of them run on Windows. Scan, Pandora and AnaDam have a version for Linux too, and Scan one for macOS.
 
