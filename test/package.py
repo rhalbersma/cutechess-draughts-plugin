@@ -54,12 +54,12 @@ def match(games, *arguments, **keywords):
     return output
 
 
-def install(*names):
-    output = run("-install", *names, timeout=1800)
+def install():
+    output = run("-install-all", timeout=1800)
     print(output, flush=True)
-    for name in names:
-        if f"conf=\"{known(name)['name']}\"" not in output:
-            sys.exit(f"{name} is not installed")
+    missing = [entry["id"] for entry in catalog if f"conf=\"{entry['engine']['name']}\"" not in output]
+    if missing:
+        sys.exit("not installed: " + ", ".join(missing))
 
 
 def known(name):
@@ -71,20 +71,17 @@ def engine(name, *more):
 
 
 def hub():
-    install("scan", "anadam", *(["tavola", "kingsrow-international"] if windows else []))
     others = [*engine("tavola"), *engine("kingsrow-international")] if windows else []
     match(12 if windows else 2, *engine("scan"), *engine("anadam"), *others,
           "-each", "tc=3+0.1", "-variant", "international", "-maxmoves", 30, "-games", 2, "-repeat",
           "-openings", f"file={extension}/openings/international/3-move.epd", "format=epd", "order=random")
     if windows:
-        install("run-fryske")
         match(2, *engine("run-fryske"), *engine("scan"), "-each", "tc=3+0.1",
               "-variant", "frisian", "-maxmoves", 30, "-games", 2)
 
 
 def checkerboard():
     names = ["cake", "kingsrow", "guinn", "darkhorse"]
-    install(*names)
     engines = [word for name in names for word in engine(name)]
     match(12, *engines, "-each", "tc=3+0.1", "option.hashsize=64", "-variant", "checkers", "-maxmoves", 30,
           "-games", 2, "-repeat", "-openings", f"file={extension}/openings/checkers/3-move.epd", "format=epd", "order=random")
@@ -131,7 +128,6 @@ def damexchange():
 
 
 def dam():
-    install("dam")
     openings = ("-openings", f"file={extension}/openings/international/2-move.epd", "format=epd", "order=random")
     match(2, *engine("dam"), *engine("scan"), "-each", "tc=1:00", "-variant", "international",
           "-maxmoves", 8, "-games", 2, "-repeat", *openings)
@@ -143,7 +139,7 @@ def dam():
 print(run("-version"), run("-install"))
 # Each of them, so that one run shows all that is wrong
 failures = []
-for part in (hub, *((checkerboard, dam) if windows else ()), damexchange):
+for part in (install, hub, *((checkerboard, dam) if windows else ()), damexchange):
     try:
         part()
     except (SystemExit, Exception) as failure:

@@ -18,7 +18,7 @@ cutechess-cli -install
 cutechess-cli -install scan anadam
 ```
 
-The first line shows which engines there are, for which games. Each engine gets a folder of its own in the folder `engines`
+The first line shows which engines there are, for which games. `cutechess-cli -install-all` installs all of them. Each engine gets a folder of its own in the folder `engines`
 beside `engines.json`. Cute Chess refuses a download that is not the one that the extension was tested with.
 
 For any other engine, write it in `engines.json` beside `cutechess-cli` yourself:

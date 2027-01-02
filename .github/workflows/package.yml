@@ -23,7 +23,7 @@ env:
   # The bridges to engines for CheckerBoard and to programs with DamExchange
   LUDI_DCTL: 880423ca14fc90f611df6514db284acfdbaadf3d
   # Cute Chess with extensions
-  CUTECHESS: 6c70ce66744aec095274089537dbd32824fe3fdf
+  CUTECHESS: 50d16a62c4230c14350b436d076b191068a3f3f8
 
 jobs:
     bridges:
