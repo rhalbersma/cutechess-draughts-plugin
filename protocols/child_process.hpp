@@ -49,7 +49,11 @@ class child_process
 #ifdef _WIN32
         using handle = HANDLE;
 
-        static constexpr handle none = nullptr;
+        [[nodiscard]] static constexpr auto none() noexcept
+                -> handle
+        {
+                return nullptr;
+        }
 
         HANDLE m_job     = nullptr;
         HANDLE m_process = nullptr;
@@ -89,7 +93,11 @@ class child_process
 #else
         using handle = int;
 
-        static constexpr handle none = -1;
+        [[nodiscard]] static constexpr auto none() noexcept
+                -> handle
+        {
+                return -1;
+        }
 
         pid_t m_process = -1;
 
@@ -99,8 +107,8 @@ class child_process
         }
 #endif
 
-        handle m_input  = none;
-        handle m_output = none;
+        handle m_input  = none();
+        handle m_output = none();
         std::string m_text; // read, but not yet a whole line
 
         [[nodiscard]] auto read_some(char* data, std::size_t size) const
@@ -239,7 +247,7 @@ public:
         void send(std::string_view line) const
         {
                 auto const text = std::string(line) + '\n';
-                for (auto rest = std::string_view(text); m_input != none and not rest.empty();) {
+                for (auto rest = std::string_view(text); m_input != none() and not rest.empty();) {
 #ifdef _WIN32
                         auto count = DWORD(0);
                         if (WriteFile(m_input, rest.data(), static_cast<DWORD>(rest.size()), &count, nullptr) == 0) {
@@ -258,9 +266,9 @@ public:
         // Some engines do not end before there is nothing more to read.
         void close_input()
         {
-                if (m_input != none) {
+                if (m_input != none()) {
                         close(m_input);
-                        m_input = none;
+                        m_input = none();
                 }
         }
 

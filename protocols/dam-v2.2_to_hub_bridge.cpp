@@ -469,9 +469,8 @@ int wmain(int argc, wchar_t* argv[])
                         install(arguments[1], arguments[2]);
                         return 0;
                 }
-                wchar_t self[32768] = {};
-                GetModuleFileNameW(nullptr, self, 32767);
-                std::wstring bridge(self);
+                std::wstring bridge(32768, L'\0');
+                bridge.resize(GetModuleFileNameW(nullptr, bridge.data(), DWORD(bridge.size())));
                 bridge = bridge.substr(0, bridge.find_last_of(L"\\/") + 1) + L"dxp_to_hub_bridge.exe";
 
                 const Network network;
