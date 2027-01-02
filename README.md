@@ -31,6 +31,9 @@ A release has `matchreport` too, with which BayesElo makes ratings from the game
 | `proto=cb` | engines for [CheckerBoard](https://github.com/eygilbert/CheckerBoard), of 32 or 64 bits | `cb_to_uci_bridge` or `cb-32_to_uci_bridge` |
 | `proto=dxp` | a program with DamExchange, whether it waits for a connection or makes one, and Dam 2.2 | `dxp_to_uci_bridge`, and `dam-v2.2_to_uci_bridge` for Dam |
 
+`dxp_to_hub_bridge` is not for Cute Chess: with it, [Tmgr](doc/migration.md#a-program-with-damexchange-in-tmgr) and other programs for
+Hub can play against a program with DamExchange.
+
 The rules, and what speaks to engines for CheckerBoard and with DamExchange, come from [ludi-dctl](https://github.com/rhalbersma/ludi-dctl).
 
 ## Variants

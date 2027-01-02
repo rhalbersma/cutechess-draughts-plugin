@@ -135,19 +135,23 @@ def old_engines(variant, first, second):
 
 
 def damexchange():
-    # One program that waits for a game: the engine, and its line to the network.
-    down, up = os.pipe(), os.pipe()
-    waiting = subprocess.Popen([tools / f"dxp{suffix}", "follower"], stdin=down[0], stdout=up[1])
-    line = subprocess.Popen([tools / f"dxp_line{suffix}", "follower"], stdin=up[0], stdout=down[1])
-    for end in (*down, *up):
-        os.close(end)
-    time.sleep(3)
-    try:
-        match(1, "-engine", "name=Waiting", "proto=dxp", "cmd=localhost:27531", *engine("scan"),
-              "-each", "tc=1:00", "-variant", "international", "-maxmoves", 15)
-    finally:
-        for process in (waiting, line):
-            process.kill()
+    bridge = extension / "protocols" / f"dxp_to_hub_bridge{suffix}"
+    # The second one is the bridge for Tmgr, which makes an engine for Hub of a program with DamExchange
+    for waiting in (("proto=dxp", "cmd=localhost:27531"), ("proto=hub", f"cmd={bridge}", "arg=localhost", "arg=27531")):
+        # One program that waits for a game: the engine, and its line to the network, which takes one connection
+        down, up = os.pipe(), os.pipe()
+        player = subprocess.Popen([tools / f"dxp{suffix}", "follower"], stdin=down[0], stdout=up[1])
+        line = subprocess.Popen([tools / f"dxp_line{suffix}", "follower"], stdin=up[0], stdout=down[1])
+        for end in (*down, *up):
+            os.close(end)
+        time.sleep(3)
+        try:
+            match(1, "-engine", "name=Waiting", *waiting, *engine("scan"),
+                  "-each", "tc=1:00", "-variant", "international", "-maxmoves", 15)
+        finally:
+            for process in (player, line):
+                process.kill()
+                process.wait()
 
 
 def matchreport():

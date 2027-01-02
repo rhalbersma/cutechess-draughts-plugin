@@ -403,8 +403,24 @@ are 2,054 games.
 - `-maxmoves` makes every game that is too long a draw, whatever the scores and the databases say.
 - The rules for a draw are those of the FMJD, all of them. Besides three times the same position and 25 moves with kings only,
   there are the 16 and the 5 moves for endings with a few kings.
-- A program with DamExchange plays in Cute Chess to the end of the match. In Tmgr it can play through a bridge, but KingsRow ends
-  a game itself, with a claim instead of a move. Tmgr has no answer to that, and stops the match without counting the game.
+- A program with DamExchange can end a game itself, with a claim instead of a move. Cute Chess takes that result. Tmgr has no
+  answer to it, and stops the match without counting the game.
+
+### A program with DamExchange in Tmgr
+
+Tmgr can play against such a program too, such as Dragon, without Cute Chess. This extension has a bridge for that, which makes an
+engine for Hub of it. Have the program wait for a connection, and start Tmgr after that:
+
+```ini
+[Engine]
+engine-dir = C:\cutechess\extensions\draughts\protocols
+engine-command = "dxp_to_hub_bridge.exe localhost 27531"
+```
+
+- `dxp_to_hub_bridge.exe` needs no other file.
+- Use `parallel-matches = 1`, as the program plays one game at a time.
+- DamExchange has the time in whole minutes.
+- For KingsRow use its version for Hub, as it claims the end of a game over DamExchange.
 
 ## From a match over DamExchange
 
