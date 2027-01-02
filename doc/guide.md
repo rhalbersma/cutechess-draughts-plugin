@@ -71,8 +71,9 @@ It takes more than one file, and results as 1-0 or as 2-0, so matches that were 
 goes for checkers from CheckerBoard too, where 1-0 is a win for black. First come the wins, losses and draws of each engine,
 and for two engines the Elo difference and the likelihood of superiority (LOS) with a decimal, as Cute Chess has them.
 Between those is normalized Elo (nElo), which compares the difference with the spread of the results. So it still shows an
-improvement where nearly all games are draws and Elo hardly moves. Then come the ratings of BayesElo, whose `+` and `-` are margins and not wins and losses, and how likely it thinks each engine is
-to be better than each other, in percent. With only a few games neither means much.
+improvement where nearly all games are draws and Elo hardly moves. Then come the ratings of BayesElo, whose `+` and `-` are
+margins and not wins and losses, and how likely it thinks each engine is to be better than each other, in percent. With only a
+few games neither means much. [The migration guide](migration.md#a-match) has examples for a match, a gauntlet and a round robin.
 
 ## Engines for CheckerBoard
 

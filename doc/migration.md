@@ -18,9 +18,17 @@ with start positions stay where they are. [The guide](guide.md) says how to inst
 So keep the other program for what Cute Chess does not do: looking at a board, playing against an engine yourself and analyzing
 a game.
 
+- [From CheckerBoard](#from-checkerboard): [a match](#a-match), [more rounds](#a-match-of-more-rounds), [a gauntlet](#a-gauntlet),
+  [a round robin](#a-round-robin), [a tournament with drawn ballots](#a-tournament-with-drawn-ballots)
+- [From Hub](#from-hub)
+- [From Tmgr](#from-tmgr)
+- [From a match over DamExchange](#from-a-match-over-damexchange)
+
 ## From CheckerBoard
 
-**Engines.** Each is a DLL in the folder `engines` of CheckerBoard. Add it to the `engines.json` of Cute Chess from there, with 32 or
+### The engines
+
+Each is a DLL in the folder `engines` of CheckerBoard. Add it to the `engines.json` of Cute Chess from there, with 32 or
 64 bits:
 
 ```json
@@ -36,8 +44,9 @@ a game.
 
 Or leave it to `cutechess-cli -install cake`, which has all engines that come with CheckerBoard but Saltare.
 
-**A match.** In CheckerBoard it is in the menu "Developer", "Engine Match", and uses settings from some other menus too. This is the
-window "Start Engine Match":
+### The window "Start Engine Match"
+
+It is in the menu "Developer", "Engine Match". A match uses settings from some other menus too.
 
 | Start Engine Match | Cute Chess |
 |---|---|
@@ -51,7 +60,7 @@ window "Start Engine Match":
 | Resume, after game 40 | `-openings` with `start=21` after the file, as 20 start positions are done, and `-games 248` |
 | Escape, during the match | Ctrl+C |
 
-The menu "Options":
+### The menu "Options"
 
 | Options | Cute Chess |
 |---|---|
@@ -67,7 +76,9 @@ The menu "Options":
 | Low priority mode | start the command with `start /low /b /wait` |
 | Mode, Display, Piece Set, Colors, Sound, User book | nothing: there is no board |
 
-The menu "Engine". An option of an engine goes after that `-engine`, or after `-each` if it is for both:
+### The menu "Engine"
+
+An option of an engine goes after that `-engine`, or after `-each` if it is for both:
 
 | Engine | Cute Chess |
 |---|---|
@@ -86,7 +97,9 @@ The menu "Engine". An option of an engine goes after that `-engine`, or after `-
 
 An engine has only some of these options, in both programs.
 
-And what CheckerBoard writes, in `Documents\Martin Fierz\CheckerBoard\games\matches`:
+### The files
+
+CheckerBoard writes these in `Documents\Martin Fierz\CheckerBoard\games\matches`:
 
 | File | Cute Chess |
 |---|---|
@@ -95,19 +108,54 @@ And what CheckerBoard writes, in `Documents\Martin Fierz\CheckerBoard\games\matc
 | `match_progress.txt`, a `+`, `-` or `=` for each game | on the screen, a line for each game |
 | `matchlog.txt`, what the engines say | `-debug all > matchlog.txt` |
 
-The 144 ballots that CheckerBoard selects by default, 288 games:
+The old `match.pdn` files still count. `matchreport` takes them together with new ones, for one list of ratings. In checkers 1-0 in
+CheckerBoard is a win for black, and `matchreport` knows that. It takes a match from a PDN file of start positions for one of
+checkers, as CheckerBoard doesn't write which game it was.
+
+### A match
+
+Two engines, all start positions, each with both colors: `-games all -repeat`.
+
+In 2026 the author of Dark Horse had version 1.2 play
+[KingsRow 1.21 from all 2,253 drawn ballots with 11 men](https://damforum.nl/viewtopic.php?p=153765#p153765). That was at 0.1 seconds
+a move, with one thread, 128 MB for the hash table, 512 MB for a database of 8 pieces, and no opening book:
 
 ```bat
 cutechess-cli ^
-  -engine conf="Cake" -engine conf="KingsRow" ^
-  -each tc=10+0.1 option.hashsize=128 -variant checkers ^
-  -openings file=extensions/draughts/openings/checkers/3-move-cb.epd format=epd ^
+  -engine conf="Dark Horse 1.2" -engine conf="KingsRow 1.21" ^
+  -each st=0.1 timemargin=100 option.book=0 option.searchthreads=1 option.hashsize=128 ^
+  option.enable_wld=1 option.max_dbpieces=8 option.dbmbytes=512 option.dbpath=C:\databases ^
+  -variant checkers ^
+  -openings file=extensions/draughts/openings/checkers/11-man.epd format=epd ^
   -games all -repeat -pgnout match.pdn
+extensions\draughts\matchreport match.pdn | bayeselo
 ```
 
-**Known matches.** In 2004 the authors of KingsRow and Cake had their engines play
-[all 156 ballots of 3 moves four times](http://edgilbert.org/EnglishCheckers/MatchAnnounce.htm), at 1 minute a move and with their
-own opening books. That is 2 rounds of all ballots with both colors. CheckerBoard ran it on two computers. With the engines of today:
+Of that match only the totals were published. This is the report for those:
+
+```text
+Name                 W      L      D
+Dark Horse 1.2     201     17   4288
+KingsRow 1.21       17    201   4288
+Elo difference: 14.2 +/- 2.2, nElo: 65.6 +/- 10.1, LOS: 100.0 %
+
+Rank Name             Elo    +    - games score oppo. draws
+   1 Dark Horse 1.2     6    1    1  4506   52%    -6   95%
+   2 KingsRow 1.21     -6    1    1  4506   48%     6   95%
+                Da Ki
+Dark Horse 1.2    100
+KingsRow 1.21    0
+```
+
+The difference is well outside its margin: Dark Horse is stronger here.
+
+### A match of more rounds
+
+The same start positions again: `-rounds 2`.
+
+In 2004 the authors of KingsRow and Cake had their engines play
+[all 156 ballots of 3 moves four times](http://edgilbert.org/EnglishCheckers/MatchAnnounce.htm), which is 2 rounds of all ballots with
+both colors. That was at 1 minute a move, and with their own opening books. With the engines of today:
 
 ```bat
 cutechess-cli ^
@@ -115,11 +163,11 @@ cutechess-cli ^
   -each st=60 option.book=3 -variant checkers ^
   -openings file=extensions/draughts/openings/checkers/3-move.epd format=epd ^
   -games all -repeat -rounds 2 -pgnout match.pdn
+extensions\draughts\matchreport match.pdn | bayeselo
 ```
 
-One game after the other, that match took over 5 days. `matchreport` reads
-[the 624 games](http://edgilbert.org/EnglishCheckers/downloads/kr-cake-match.zip) that CheckerBoard wrote then. This is what
-`matchreport kr114o-cakeM105-60s.pdn cakeM105-kr114o-60s.pdn | bayeselo` makes of them:
+The report for [the 624 games of 2004](http://edgilbert.org/EnglishCheckers/downloads/kr-cake-match.zip), from the PDN files that
+CheckerBoard wrote:
 
 ```text
 Name                               W      L      D
@@ -135,48 +183,16 @@ Cake Manchester 1.05             86
 KingsRow 1.14o by Ed Gilbert  13
 ```
 
-The margins are larger than the differences, so those 624 games don't tell which one was better.
+The margins are larger than the differences, so those 624 games don't tell which one was better. One after the other they took over
+5 days. Harder ballots, a short time and no opening books leave fewer draws, and so a match tells more.
 
-Have both engines play both colors in such a match. By default BayesElo gives White 33 Elo more, and expects as few draws, as in
-chess. The commands of `matchreport` have it estimate both from the games, and it can only tell the color from the engine if each
-engine had both.
+### A gauntlet
 
-In 2026 the author of Dark Horse had version 1.2 play
-[KingsRow 1.21 from all 2,253 drawn ballots with 11 men](https://damforum.nl/viewtopic.php?p=153765#p153765), with both colors. That
-was at 0.1 seconds a move, with one thread, 128 MB for the hash table, 512 MB for a database of 8 pieces, and no opening book:
+One engine against each of the others: `-tournament gauntlet`. The first one in the command is the one that plays all others. Two
+engines play all their games before the next two start.
 
-```bat
-cutechess-cli ^
-  -engine conf="Dark Horse 1.2" -engine conf="KingsRow 1.21" ^
-  -each st=0.1 timemargin=100 option.book=0 option.searchthreads=1 option.hashsize=128 ^
-  option.enable_wld=1 option.max_dbpieces=8 option.dbmbytes=512 option.dbpath=C:\databases ^
-  -variant checkers ^
-  -openings file=extensions/draughts/openings/checkers/11-man.epd format=epd ^
-  -games all -repeat -pgnout match.pdn
-```
-
-Only the totals of that match are known, and for those `matchreport match.pdn | bayeselo` shows:
-
-```text
-Name                W      L      D
-DarkHorse 1.2     201     17   4288
-KingsRow 1.21      17    201   4288
-Elo difference: 14.2 +/- 2.2, nElo: 65.6 +/- 10.1, LOS: 100.0 %
-
-Rank Name            Elo    +    - games score oppo. draws
-   1 DarkHorse 1.2     6    1    1  4506   52%    -6   95%
-   2 KingsRow 1.21    -6    1    1  4506   48%     6   95%
-               Da Ki
-DarkHorse 1.2    100
-KingsRow 1.21   0
-```
-
-Here the difference is well outside its margin. Harder ballots, a short time and no opening books leave fewer draws, and so a match
-tells more.
-
-At 0.01 seconds a move Dark Horse 1.2 played three engines from the same ballots: KingsRow 1.21, Cake 1.89f and its own version 1.1.1.
-In CheckerBoard those are three matches, and here it is one tournament, a gauntlet. Without `-tournament gauntlet` every engine plays
-every other one. Two engines play all their 4,506 games before the next two start:
+Dark Horse 1.2 also played three engines from the same 2,253 ballots, at 0.01 seconds a move. In CheckerBoard those are three matches,
+and here it is one command:
 
 ```bat
 cutechess-cli -tournament gauntlet ^
@@ -186,52 +202,94 @@ cutechess-cli -tournament gauntlet ^
   -variant checkers ^
   -openings file=extensions/draughts/openings/checkers/11-man.epd format=epd ^
   -games all -repeat -pgnout match.pdn
+extensions\draughts\matchreport match.pdn | bayeselo
 ```
 
-From the totals of those three matches BayesElo makes one list of ratings:
+The report for the totals of those three matches:
 
 ```text
-Name                  W      L      D
-DarkHorse 1.2      1461    129  11928
-DarkHorse 1.1.1      81    113   4312
-KingsRow 1.21        31    545   3930
-Cake 1.89f           17    803   3686
+Name                   W      L      D
+Dark Horse 1.2      1461    129  11928
+Dark Horse 1.1.1      81    113   4312
+KingsRow 1.21         31    545   3930
+Cake 1.89f            17    803   3686
 
-Rank Name              Elo    +    - games score oppo. draws
-   1 DarkHorse 1.2      16    1    1 13518   55%    -5   88%
-   2 DarkHorse 1.1.1    14    2    2  4506   50%    16   96%
-   3 KingsRow 1.21     -11    1    1  4506   44%    16   87%
-   4 Cake 1.89f        -19    1    1  4506   41%    16   82%
-                 Da Da Ki Ca
-DarkHorse 1.2       98100100
-DarkHorse 1.1.1   1   100100
-KingsRow 1.21     0  0    99
-Cake 1.89f        0  0  0
+Rank Name               Elo    +    - games score oppo. draws
+   1 Dark Horse 1.2      16    1    1 13518   55%    -5   88%
+   2 Dark Horse 1.1.1    14    2    2  4506   50%    16   96%
+   3 KingsRow 1.21      -11    1    1  4506   44%    16   87%
+   4 Cake 1.89f         -19    1    1  4506   41%    16   82%
+                  Da Da Ki Ca
+Dark Horse 1.2       98100100
+Dark Horse 1.1.1   1   100100
+KingsRow 1.21      0  0    99
+Cake 1.89f         0  0  0
 ```
 
+### A round robin
+
+Every engine against every other one, which Cute Chess does by itself with more than two engines.
+
 Another member of the forum played [a round robin of six engines](https://damforum.nl/viewtopic.php?p=152616#p152616) at 2 seconds a
-move, from all 156 ballots of 3 moves. Every engine meets every other one, here with five of them:
+move, from all 156 ballots of 3 moves, with opening books and large databases:
 
 ```bat
 cutechess-cli ^
   -engine conf="KingsRow 1.21" -engine conf="Dark Horse 1.1.1" -engine conf="Cake 1.89k" ^
-  -engine conf="GUI NN 2.4" -engine conf="CST" ^
-  -each st=2 timemargin=100 option.book=0 -variant checkers ^
+  -engine conf="GuiNN 2.4" -engine conf="CST" -engine conf="Colossus 2026b" ^
+  -each st=2 timemargin=100 option.book=3 -variant checkers ^
   -openings file=extensions/draughts/openings/checkers/3-move.epd format=epd ^
   -games all -repeat -pgnout match.pdn
+extensions\draughts\matchreport match.pdn | bayeselo
 ```
 
-**As in a tournament of people**, where a ballot is drawn for each round and everyone plays it with both colors:
+The report for the totals of those six engines:
+
+```text
+Name                   W      L      D
+KingsRow 1.21        172      0   1388
+Dark Horse 1.1.1     156      1   1403
+Cake 1.89k           146      0   1414
+GuiNN 2.4            138     10   1412
+CST                  135     47   1378
+Colossus 2026b         0    689    871
+
+Rank Name               Elo    +    - games score oppo. draws
+   1 KingsRow 1.21        6    1    1  1560   56%    -1   89%
+   2 Dark Horse 1.1.1     5    1    1  1560   55%    -1   90%
+   3 Cake 1.89k           5    1    1  1560   55%    -1   91%
+   4 GuiNN 2.4            4    1    1  1560   54%    -1   91%
+   5 CST                  2    1    1  1560   53%     0   88%
+   6 Colossus 2026b     -22    1    0  1560   28%     4   56%
+```
+
+The forum has the wins and losses of each engine, but not against which other one. That hardly matters for these ratings: each
+division of the games that was tried gives the same ones.
+
+### A tournament with drawn ballots
+
+As people play: a ballot is drawn for each round, and all play it with both colors. That is `order=random policy=round` after the
+file, and `-games 2`. This one has 10 rounds:
 
 ```bat
 cutechess-cli ^
-  -engine conf="KingsRow 1.21" -engine conf="Dark Horse 1.2" -engine conf="Cake 1.89k" -engine conf="GUI NN 2.4" ^
+  -engine conf="KingsRow 1.21" -engine conf="Dark Horse 1.2" -engine conf="Cake 1.89k" -engine conf="GuiNN 2.4" ^
   -each tc=15:00+5 -variant checkers ^
   -openings file=extensions/draughts/openings/checkers/3-move.epd format=epd order=random policy=round ^
-  -games 2 -pgnout tournament.pdn
+  -games 2 -rounds 10 -pgnout tournament.pdn
+extensions\draughts\matchreport tournament.pdn | bayeselo
 ```
 
-**What is different**
+Its report looks like that of a round robin. 10 rounds with four engines are 120 games, which is far too few to tell good engines apart.
+
+### About the reports
+
+- Have both engines play both colors. By default BayesElo gives White 33 Elo more, and expects as few draws, as in chess. The commands
+  of `matchreport` have it estimate both from the games, and it can only tell the color from the engine if each engine had both.
+- The last table is the chance, in percent, that the engine of that row is stronger than the one of that column.
+- [The guide](guide.md#ratings) says more about `matchreport`, and where to get BayesElo.
+
+### What is different from CheckerBoard
 
 - An engine does not get the settings that it has in CheckerBoard. Give those that matter in the command. CheckerBoard keeps
   its own.
@@ -241,13 +299,12 @@ cutechess-cli ^
   `-maxmoves 150` stops it there too, but as a draw.
 - CheckerBoard lets an engine go on when its time is over. Here it loses the game. `timemargin=100` lets it go 100 milliseconds over.
 - With `-concurrency 4` four games at a time use four times the memory.
-- The file `match.pdn` of CheckerBoard still counts: `matchreport` takes it together with new ones, for one list of ratings.
-  In checkers its 1-0 is a win for black, and `matchreport` knows that. It takes a match from a PDN file of start positions
-  for one of checkers, as CheckerBoard doesn't write which game it was.
 
 ## From Hub
 
-**The engine.** The first two lines of `hub.ini` become an engine in `engines.json`. The words after the program are its
+### The engine in `hub.ini`
+
+The first two lines of `hub.ini` become an engine in `engines.json`. The words after the program are its
 `arguments`:
 
 ```ini
@@ -267,7 +324,7 @@ engine-command = scan.exe hub
 ]
 ```
 
-**The other settings**
+### The settings
 
 | Hub | Cute Chess |
 |---|---|
@@ -284,7 +341,9 @@ An engine that works in Hub needs no change. Cute Chess itself speaks UCI, and `
 
 ## From Tmgr
 
-**The engines.** The two parts `[Engine]` of `tmgr.ini` become engines in `engines.json`, as for [Hub](#from-hub). Every `set-param` can
+### The engines in `tmgr.ini`
+
+The two parts `[Engine]` of `tmgr.ini` become engines in `engines.json`, as for [Hub](#from-hub). Every `set-param` can
 be there too, under `options`, or in the command as `option.NAME=VALUE`:
 
 ```json
@@ -302,7 +361,7 @@ be there too, under `options`, or in the command as `option.NAME=VALUE`:
 ]
 ```
 
-**The match**
+### The match in `tmgr.ini`
 
 | `tmgr.ini` | Cute Chess |
 |---|---|
@@ -319,7 +378,9 @@ be there too, under `options`, or in the command as `option.NAME=VALUE`:
 | `-t` | always: each move in the PDN file has its score, depth and time |
 | `-r` | nothing. Start a match for the rest of the games, with the same file after `-pgnout`, which grows |
 
-The `tmgr.ini` that comes with Tmgr, as one command, without the settings of the engines:
+### The same match as one command
+
+This is the `tmgr.ini` that comes with Tmgr, without the settings of the engines:
 
 ```bat
 cutechess-cli ^
@@ -333,10 +394,10 @@ cutechess-cli ^
 A round is all 79 openings with both colors, 158 games. The 2,000 games of that `tmgr.ini` are almost 13 rounds, and 13 whole ones
 are 2,054 games.
 
-**What is different**
+### What is different from Tmgr
 
-- Scores are in hundredths of a man, so 0.07 in Tmgr is 7 here. `-draw` and `-resign` are for the whole match, and not for each engine.
-  A draw needs a low score from both.
+- Scores are in hundredths of a man, so 0.07 in Tmgr is 7 here. `-draw` and `-resign` are for the whole match, and not for each
+  engine. A draw needs a low score from both.
 - An engine whose clock runs out loses the game. Tmgr looks at the position, and may give a draw or a win. `timemargin=100` lets
   an engine go 100 milliseconds over.
 - `-maxmoves` makes every game that is too long a draw, whatever the scores and the databases say.
