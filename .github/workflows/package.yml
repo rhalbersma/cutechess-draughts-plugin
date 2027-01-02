@@ -142,7 +142,7 @@ jobs:
                   echo "$UNRAR_SHA256 *unrar.tar.gz" | sha256sum -c
                   tar -xzf unrar.tar.gz
                   msbuild=$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -find 'MSBuild\**\Bin\MSBuild.exe' | head -1)
-                  "$msbuild" unrar/UnRAR.vcxproj -m -v:minimal -p:Configuration=Release -p:Platform=x64 -p:PlatformToolset=v143
+                  "$msbuild" unrar/UnRAR.vcxproj -m -v:minimal -p:Configuration=Release -p:Platform=x64 -p:PlatformToolset=v143 -p:WindowsTargetPlatformVersion=10.0
                   ls -l unrar/build/unrar64/Release
 
             - name: get the other parts
