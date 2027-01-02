@@ -37,6 +37,22 @@ The rules, and the bridges for CheckerBoard and DamExchange, come from [ludi-dct
 `international`, `killer`, `frisian` and `frysk` on 10x10, and `checkers`, `italian`, `pool`, `spanish`, `russian`,
 `brazilian`, `czech` and `thai` on 8x8. Each also has a `-giveaway` and a `-breakthrough`, such as `checkers-giveaway`.
 
+`cutechess-cli -install` has engines for these, from the websites of their authors:
+
+| Variant | Engines |
+|---|---|
+| `international` | Scan, KingsRow International, AnaDam, Tavola, Dam 2.2 |
+| `international-giveaway` | Scan |
+| `international-breakthrough` | Scan |
+| `killer` | Scan |
+| `frisian` | Scan, Run Fryske |
+| `checkers` | Cake 1.89k and 1.81, KingsRow, GuiNN, Dark Horse, Simple Checkers, Easy Checkers |
+| `checkers-giveaway` | Suicidal Cake |
+| `checkers-breakthrough` | Kingscourt Cake |
+| `italian` | KingsRow Italian, Dama Italiana |
+
+All of them run on Windows. Scan and AnaDam have a version for Linux too, and Scan one for macOS.
+
 ## Continuous Integration
 
 We continuously test the stable, qualification, and development branches of the

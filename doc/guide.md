@@ -81,6 +81,7 @@ what you want, after `-each` for all engines or after `-engine` for one:
 | `option.hashsize=128` | the memory for its hash table, in MB. Without it the engines use very different sizes |
 | `option.dbpath=C:\databases` | the folder with endgame databases |
 | `option.dbmbytes=1024` | the memory for endgame databases, in MB |
+| `option.increments=false` | for old engines that stop when the time has an increment, such as Kingscourt Cake |
 
 Not every engine has every option. `-debug` shows what an engine has. GuiNN and Dark Horse need a file of KingsRow,
 `egdb64.dll`, beside their own. `-install` puts it there, and installs KingsRow for it.

@@ -167,16 +167,16 @@
 	},
 	{
 		"id": "cake",
-		"version": "1.89f",
+		"version": "1.89k",
 		"platform": "windows",
-		"website": "http://www.fierz.ch/download.php",
+		"website": "https://edgilbert.org/EnglishCheckers/KingsRowEnglish.htm",
 		"variants": ["checkers"],
-		"url": "http://www.fierz.ch/cake_189f.zip",
-		"sha256": "af1e53afb5e34ec011dd2e785f3d0bd54cbf5ef3d4a302b4811737828d059555",
-		"kind": "archive",
+		"url": "https://edgilbert.org/ItalianCheckers/downloads/CheckerBoardSetup64.1.79.exe",
+		"sha256": "88adb9f8b7a945808f883343b7470b681995fff02883b0ff9583c855f0549173",
+		"kind": "setup",
 		"engine": {
-			"name": "Cake 1.89f",
-			"command": "cake_189f.dll",
+			"name": "Cake 1.89k",
+			"command": "engines/cake_189k.dll",
 			"protocol": "cb"
 		}
 	},
@@ -192,6 +192,112 @@
 		"engine": {
 			"name": "KingsRow 1.21",
 			"command": "engines/Kingsrow64.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "kingsrow-italian",
+		"version": "1.21",
+		"platform": "windows",
+		"website": "https://edgilbert.org/ItalianCheckers/KingsRowItalian.htm",
+		"variants": ["italian"],
+		"url": "https://edgilbert.org/ItalianCheckers/downloads/KingsrowItalianSetup64.1.21.exe",
+		"sha256": "0f8fd3438738a6aac3d58a1b31fcddce4ef810724c50e0c08eee9170d59497ea",
+		"kind": "setup",
+		"engine": {
+			"name": "KingsRow Italian 1.21",
+			"command": "engines/kr_italian64.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "cake-1.81",
+		"version": "1.81",
+		"platform": "windows",
+		"website": "http://www.fierz.ch/download.php",
+		"variants": ["checkers"],
+		"url": "http://www.fierz.ch/CB_setup.exe",
+		"sha256": "a3e82e1232abd8bfb2b5ffeb9910cb26b8f4a21c9ecbf278e7326cc823cb6ebe",
+		"kind": "setup",
+		"engine": {
+			"name": "Cake 1.81",
+			"command": "engines/cakeM32.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "simple-checkers",
+		"version": "1.14",
+		"platform": "windows",
+		"website": "http://www.fierz.ch/download.php",
+		"variants": ["checkers"],
+		"url": "http://www.fierz.ch/CB_setup.exe",
+		"sha256": "a3e82e1232abd8bfb2b5ffeb9910cb26b8f4a21c9ecbf278e7326cc823cb6ebe",
+		"kind": "setup",
+		"engine": {
+			"name": "Simple Checkers 1.14",
+			"command": "engines/simplech.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "easy-checkers",
+		"version": "1.0",
+		"platform": "windows",
+		"website": "http://www.fierz.ch/download.php",
+		"variants": ["checkers"],
+		"url": "http://www.fierz.ch/CB_setup.exe",
+		"sha256": "a3e82e1232abd8bfb2b5ffeb9910cb26b8f4a21c9ecbf278e7326cc823cb6ebe",
+		"kind": "setup",
+		"engine": {
+			"name": "Easy Checkers 1.0",
+			"command": "engines/easych.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "suicidal-cake",
+		"version": "2.01",
+		"platform": "windows",
+		"website": "http://www.fierz.ch/download.php",
+		"variants": ["checkers-giveaway"],
+		"url": "http://www.fierz.ch/CB_setup.exe",
+		"sha256": "a3e82e1232abd8bfb2b5ffeb9910cb26b8f4a21c9ecbf278e7326cc823cb6ebe",
+		"kind": "setup",
+		"engine": {
+			"name": "Suicidal Cake 2.01",
+			"command": "engines/suicide32.dll",
+			"protocol": "cb"
+		}
+	},
+	{
+		"id": "kingscourt-cake",
+		"version": "1.02",
+		"platform": "windows",
+		"website": "http://www.fierz.ch/download.php",
+		"variants": ["checkers-breakthrough"],
+		"url": "http://www.fierz.ch/CB_setup.exe",
+		"sha256": "a3e82e1232abd8bfb2b5ffeb9910cb26b8f4a21c9ecbf278e7326cc823cb6ebe",
+		"kind": "setup",
+		"engine": {
+			"name": "Kingscourt Cake 1.02",
+			"command": "engines/kingscourt32.dll",
+			"protocol": "cb",
+			"options": [{"name": "increments", "value": false}]
+		}
+	},
+	{
+		"id": "dama",
+		"version": "1.03",
+		"platform": "windows",
+		"website": "http://www.fierz.ch/download.php",
+		"variants": ["italian"],
+		"url": "http://www.fierz.ch/CB_setup.exe",
+		"sha256": "a3e82e1232abd8bfb2b5ffeb9910cb26b8f4a21c9ecbf278e7326cc823cb6ebe",
+		"kind": "setup",
+		"engine": {
+			"name": "Dama Italiana 1.03",
+			"command": "engines/dama.dll",
 			"protocol": "cb"
 		}
 	},

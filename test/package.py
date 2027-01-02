@@ -86,6 +86,15 @@ def checkerboard():
     match(12, *engines, "-each", "tc=3+0.1", "option.hashsize=64", "-variant", "checkers", "-maxmoves", 30,
           "-games", 2, "-repeat", "-openings", f"file={extension}/openings/checkers/3-move.epd", "format=epd", "order=random")
 
+    # The others that come with CheckerBoard, which are of 32 bits
+    for variant, first, second in (("checkers", "cake-1.81", "simple-checkers"),
+                                   ("checkers", "easy-checkers", "cake"),
+                                   ("checkers-giveaway", "suicidal-cake", "suicidal-cake"),
+                                   ("checkers-breakthrough", "kingscourt-cake", "kingscourt-cake"),
+                                   ("italian", "kingsrow-italian", "dama")):
+        match(2, *engine(first, "name=One"), *engine(second, "name=Other"), "-each", "tc=1+0.1",
+              "-variant", variant, "-maxmoves", 30, "-games", 2)
+
     # An engine that doesn't start says why.
     alone = package / "alone"
     alone.mkdir(exist_ok=True)
