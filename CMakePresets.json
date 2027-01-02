@@ -18,7 +18,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "BUILD_TESTING": "ON",
-        "CUTECHESS_DRAUGHTS_PLUGIN_WARNINGS_AS_ERRORS": "ON"
+        "CUTECHESS_DRAUGHTS_EXTENSION_WARNINGS_AS_ERRORS": "ON"
       }
     },
     {
@@ -28,7 +28,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "BUILD_TESTING": "ON",
-        "CUTECHESS_DRAUGHTS_PLUGIN_WARNINGS_AS_ERRORS": "ON"
+        "CUTECHESS_DRAUGHTS_EXTENSION_WARNINGS_AS_ERRORS": "ON"
       }
     },
     {

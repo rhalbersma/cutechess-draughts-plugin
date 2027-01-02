@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Plays short matches with the plug-in as people get it, over each protocol.
+Plays short matches with the extension as people get it, over each protocol.
 
 usage: package.py CUTECHESS TOOLS
 
-CUTECHESS is the folder of cutechess-cli, with the plug-in in its folder plugins. The engines of the catalog are installed
+CUTECHESS is the folder of cutechess-cli, with the extension in its folder extensions. The engines of the catalog are installed
 there too, by cutechess-cli itself. TOOLS has the examples dxp and dxp_line of ludi-dctl, and the engine ludi_checkers.dll of 32 bits for CheckerBoard.
 """
 
@@ -18,11 +18,11 @@ import sys
 import time
 
 package = pathlib.Path(sys.argv[1]).resolve()
-plugin = package / "plugins" / "draughts"
+extension = package / "extensions" / "draughts"
 tools = pathlib.Path(sys.argv[2]).resolve()
 windows = os.name == "nt"
 suffix = ".exe" if windows else ""
-catalog = [entry for entry in json.loads((plugin / "engines" / "catalog.json").read_text())
+catalog = [entry for entry in json.loads((extension / "engines" / "catalog.json").read_text())
            if entry["platform"] == ("windows" if windows else "linux")]
 
 # How no game should end, whatever the engines play
@@ -75,7 +75,7 @@ def hub():
     others = [*engine("tavola"), *engine("kingsrow-international")] if windows else []
     match(12 if windows else 2, *engine("scan"), *engine("anadam"), *others,
           "-each", "tc=3+0.1", "-variant", "international", "-maxmoves", 30, "-games", 2, "-repeat",
-          "-openings", f"file={plugin}/openings/international/3-move.epd", "format=epd", "order=random")
+          "-openings", f"file={extension}/openings/international/3-move.epd", "format=epd", "order=random")
     if windows:
         install("run-fryske")
         match(2, *engine("run-fryske"), *engine("scan"), "-each", "tc=3+0.1",
@@ -87,7 +87,7 @@ def checkerboard():
     install(*names)
     engines = [word for name in names for word in engine(name)]
     match(12, *engines, "-each", "tc=3+0.1", "option.hashsize=64", "-variant", "checkers", "-maxmoves", 30,
-          "-games", 2, "-repeat", "-openings", f"file={plugin}/openings/checkers/3-move.epd", "format=epd", "order=random")
+          "-games", 2, "-repeat", "-openings", f"file={extension}/openings/checkers/3-move.epd", "format=epd", "order=random")
 
     # An engine that doesn't start says why.
     alone = package / "alone"
@@ -132,7 +132,7 @@ def damexchange():
 
 def dam():
     install("dam")
-    openings = ("-openings", f"file={plugin}/openings/international/2-move.epd", "format=epd", "order=random")
+    openings = ("-openings", f"file={extension}/openings/international/2-move.epd", "format=epd", "order=random")
     match(2, *engine("dam"), *engine("scan"), "-each", "tc=1:00", "-variant", "international",
           "-maxmoves", 8, "-games", 2, "-repeat", *openings)
     # Two at the same time, each with a port of its own

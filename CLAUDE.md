@@ -144,7 +144,7 @@ there.
 
 ## What goes where
 
-The plug-in knows the games and Cute Chess does not. The rules are in ludi-dctl, and ludi-dref is the referee: nothing
+The extension knows the games and Cute Chess does not. The rules are in ludi-dctl, and ludi-dref is the referee: nothing
 here decides whether a move is legal. Under `protocols/`, a bridge translates from one protocol to the next and is named
 after both, as `hub_to_uci_bridge`. What only the operating system can do is in `child_process.hpp`, so that the rest is
 the same on every system and can be tested without an engine.

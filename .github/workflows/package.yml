@@ -22,8 +22,8 @@ concurrency:
 env:
   # The bridges to engines for CheckerBoard and to programs with DamExchange
   LUDI_DCTL: 880423ca14fc90f611df6514db284acfdbaadf3d
-  # Cute Chess with plug-ins
-  CUTECHESS: a091a54c8fbeee2451b5c90173052d544bfb4681
+  # Cute Chess with extensions
+  CUTECHESS: 6c70ce66744aec095274089537dbd32824fe3fdf
 
 jobs:
     bridges:
@@ -90,11 +90,11 @@ jobs:
               shell: bash
               run: |
                   cmake -S . -B build -DWITH_TESTS=ON
-                  cmake --build build --config Release --parallel 2 --target cli test_plugin test_engineinstaller nim
+                  cmake --build build --config Release --parallel 2 --target cli test_extension test_engineinstaller nim
 
             - name: test
               shell: bash
-              run: QT_QPA_PLATFORM=offscreen ctest --test-dir build -C Release -R "plugin|installer" --output-on-failure --no-tests=error
+              run: QT_QPA_PLATFORM=offscreen ctest --test-dir build -C Release -R "extension|installer" --output-on-failure --no-tests=error
 
             - name: put it together
               shell: bash
@@ -127,7 +127,7 @@ jobs:
             - name: build
               shell: bash
               run: |
-                  cmake -S . -B build -DBUILD_TESTING=OFF -DCUTECHESS_DRAUGHTS_PLUGIN_STATIC_RUNTIME=ON -DVCPKG_TARGET_TRIPLET=x64-windows \
+                  cmake -S . -B build -DBUILD_TESTING=OFF -DCUTECHESS_DRAUGHTS_EXTENSION_STATIC_RUNTIME=ON -DVCPKG_TARGET_TRIPLET=x64-windows \
                     -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
                   cmake --build build --config Release --parallel 2
                   find build -name '*.exe' -path '*Release*'
@@ -143,14 +143,14 @@ jobs:
               run: |
                   version=$(sed -n 's/^    VERSION \(.*\)$/\1/p' CMakeLists.txt)
                   test -n "$version"
-                  echo "PACKAGE=cutechess-draughts-plugin-$version-win64" >> "$GITHUB_ENV"
+                  echo "PACKAGE=cutechess-draughts-extension-$version-win64" >> "$GITHUB_ENV"
                   mkdir -p zip/draughts/{referee,protocols}
                   cp "$(find build -name dref.exe -path '*Release*' | head -1)" zip/draughts/referee
                   cp build/bin/Release/{hub_to_uci_bridge,dam-v2.2_to_hub_bridge}.exe zip/draughts/protocols
                   cp parts/bridges-x64/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb_to_hub_bridge.exe
                   cp parts/bridges-Win32/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb-32_to_hub_bridge.exe
                   cp parts/bridges-x64/example.dxp_to_hub_bridge.exe zip/draughts/protocols/dxp_to_hub_bridge.exe
-                  cp -r plugin.json engines openings LICENSE_1_0.txt README.md CHANGELOG.md doc zip/draughts
+                  cp -r extension.json engines openings LICENSE_1_0.txt README.md CHANGELOG.md doc zip/draughts
                   ls -lR zip
 
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -167,6 +167,6 @@ jobs:
                   cp parts/bridges-x64/example.dxp_line.exe tools-of-test/dxp_line.exe
                   cp parts/bridges-Win32/ludi_checkers.dll tools-of-test
                   cp -r parts/cutechess-cli "$RUNNER_TEMP/my games/cutechess"
-                  mkdir "$RUNNER_TEMP/my games/cutechess/plugins"
-                  cp -r zip/draughts "$RUNNER_TEMP/my games/cutechess/plugins"
+                  mkdir "$RUNNER_TEMP/my games/cutechess/extensions"
+                  cp -r zip/draughts "$RUNNER_TEMP/my games/cutechess/extensions"
                   python test/package.py "$RUNNER_TEMP/my games/cutechess" tools-of-test

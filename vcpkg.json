@@ -1,8 +1,8 @@
 {
-  "name": "cutechess-draughts-plugin",
+  "name": "cutechess-draughts-extension",
   "version-string": "0.1.0",
   "description": "Draughts for Cute Chess",
-  "homepage": "https://github.com/rhalbersma/cutechess-draughts-plugin",
+  "homepage": "https://github.com/rhalbersma/cutechess-draughts-extension",
   "license": "BSL-1.0",
   "dependencies": [
     "boost-accumulators",

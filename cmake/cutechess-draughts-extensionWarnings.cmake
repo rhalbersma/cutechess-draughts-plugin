@@ -3,16 +3,16 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-# The warning flags of the library and its tests, which are built only when cutechess-draughts-plugin is the top-level project.
-add_library(cutechess_draughts_plugin_warnings INTERFACE)
-option(CUTECHESS_DRAUGHTS_PLUGIN_WARNINGS_AS_ERRORS "Treat warnings as errors in cutechess-draughts-plugin" ${PROJECT_IS_TOP_LEVEL})
+# The warning flags of the library and its tests, which are built only when cutechess-draughts-extension is the top-level project.
+add_library(cutechess_draughts_extension_warnings INTERFACE)
+option(CUTECHESS_DRAUGHTS_EXTENSION_WARNINGS_AS_ERRORS "Treat warnings as errors in cutechess-draughts-extension" ${PROJECT_IS_TOP_LEVEL})
 
 # clang-cl reports CXX_COMPILER_ID Clang but only understands its MSVC-style
 # driver flags, not GNU-style ones like -pedantic-errors.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-    set(cutechess_draughts_plugin_is_clang_cl ON)
+    set(cutechess_draughts_extension_is_clang_cl ON)
 else()
-    set(cutechess_draughts_plugin_is_clang_cl OFF)
+    set(cutechess_draughts_extension_is_clang_cl OFF)
 endif()
 
 set(cxx_compile_options_warnings
@@ -44,16 +44,16 @@ set(cxx_compile_options_warnings
         -Wsign-conversion
         -Wsign-promo
     >
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<BOOL:${cutechess_draughts_plugin_is_clang_cl}>>>:
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<BOOL:${cutechess_draughts_extension_is_clang_cl}>>>:
         -pedantic-errors
     >
 )
 
 target_compile_options(
-    cutechess_draughts_plugin_warnings INTERFACE
+    cutechess_draughts_extension_warnings INTERFACE
     ${cxx_compile_options_warnings}
-    $<$<AND:$<BOOL:${CUTECHESS_DRAUGHTS_PLUGIN_WARNINGS_AS_ERRORS}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
-    $<$<AND:$<BOOL:${CUTECHESS_DRAUGHTS_PLUGIN_WARNINGS_AS_ERRORS}>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-Werror>
+    $<$<AND:$<BOOL:${CUTECHESS_DRAUGHTS_EXTENSION_WARNINGS_AS_ERRORS}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
+    $<$<AND:$<BOOL:${CUTECHESS_DRAUGHTS_EXTENSION_WARNINGS_AS_ERRORS}>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-Werror>
     # Pre-empts MinGW's 32-byte aligned stores to a 16-byte aligned stack, which bite the
     # moment AVX is enabled. The assembler rewrites them unaligned, so 256-bit vectors
     # survive (rhalbersma/xstd-bits#54, GCC PR target/54412, binutils 2.38+).

@@ -6,7 +6,7 @@ line says that the command goes on at the next line. On Linux that is `\`.
 ## Start
 
 1. Unpack Cute Chess in a folder of your own, not in "Program Files".
-2. Unpack the plug-in in the folder `plugins` beside `cutechess-cli`, so that there is a `plugins\draughts\plugin.json`.
+2. Unpack the extension in the folder `extensions` beside `cutechess-cli`, so that there is an `extensions\draughts\extension.json`.
 3. Open the folder of `cutechess-cli` in Explorer, type `cmd` in the address bar and press Enter.
 
 ## Engines
@@ -19,7 +19,7 @@ cutechess-cli -install scan anadam
 ```
 
 The first line shows which engines there are, for which games. Each engine gets a folder of its own in the folder `engines`
-beside `engines.json`. Cute Chess refuses a download that is not the one that the plug-in was tested with.
+beside `engines.json`. Cute Chess refuses a download that is not the one that the extension was tested with.
 
 For any other engine, write it in `engines.json` beside `cutechess-cli` yourself:
 
@@ -49,7 +49,7 @@ For any other engine, write it in `engines.json` beside `cutechess-cli` yourself
 cutechess-cli ^
   -engine conf="Scan 3.1" -engine conf="AnaDam" ^
   -each tc=10+0.1 -variant international ^
-  -openings file=plugins/draughts/openings/international/3-move.epd format=epd order=random ^
+  -openings file=extensions/draughts/openings/international/3-move.epd format=epd order=random ^
   -games 2 -repeat -rounds 50 -pgnout games.pdn
 ```
 
@@ -75,7 +75,7 @@ CheckerBoard cannot say which game an engine plays. So every engine for it accep
 
 ## Dam 2.2
 
-Dam is a program with a window, made for people. The plug-in starts it out of sight and answers what it asks. It needs whole
+Dam is a program with a window, made for people. The extension starts it out of sight and answers what it asks. It needs whole
 minutes for a game, and no increment, such as `tc=5:00`. It divides those over 100 moves, which `option.moves` changes, and
 always thinks a second or so. Your own settings of Dam stay as they are.
 

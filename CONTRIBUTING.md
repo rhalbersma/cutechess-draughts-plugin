@@ -1,4 +1,4 @@
-# Contributing to cutechess-draughts-plugin
+# Contributing to cutechess-draughts-extension
 
 ## Workflow
 
@@ -49,8 +49,8 @@ ctest --preset dev
 ```
 
 Before a push, [`tools/ci-local.sh`](tools/ci-local.sh) runs the Linux legs of CI; `--quick` runs the short ones, and
-`--list` shows them all. To play with the result, put the programs in a plug-in folder as the README has it, in the folder
-`plugins` beside `cutechess-cli`, and run `test/package.py`, which says at its top what it expects.
+`--list` shows them all. To play with the result, put the programs in an extension folder as the README has it, in the folder
+`extensions` beside `cutechess-cli`, and run `test/package.py`, which says at its top what it expects.
 
 ## License
 

@@ -20,7 +20,7 @@ namespace fs = std::filesystem;
 class folders
 {
         fs::path m_old = fs::current_path();
-        fs::path m_top = fs::canonical(fs::temp_directory_path()) / "cutechess-draughts-plugin.test";
+        fs::path m_top = fs::canonical(fs::temp_directory_path()) / "cutechess-draughts-extension.test";
 
         static void write(fs::path const& file, std::string const& text)
         {

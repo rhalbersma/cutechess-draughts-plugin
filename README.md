@@ -4,12 +4,12 @@
 [![License](https://img.shields.io/badge/license-Boost-blue.svg)](https://opensource.org/licenses/BSL-1.0)
 [![Language](https://img.shields.io/badge/language-C++-blue.svg)](https://isocpp.org/)
 [![Standard](https://img.shields.io/badge/c%2B%2B-23-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B#Standardization)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rhalbersma/cutechess-draughts-plugin/badge)](https://scorecard.dev/viewer/?uri=github.com/rhalbersma/cutechess-draughts-plugin)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rhalbersma/cutechess-draughts-extension/badge)](https://scorecard.dev/viewer/?uri=github.com/rhalbersma/cutechess-draughts-extension)
 
-A plug-in with which [Cute Chess](https://github.com/cutechess/cutechess) plays matches between draughts and checkers
-engines. Cute Chess runs the match, keeps the clocks and does the statistics; the plug-in knows the games.
+An extension with which [Cute Chess](https://github.com/cutechess/cutechess) plays matches between draughts and checkers
+engines. Cute Chess runs the match, keeps the clocks and does the statistics; the extension knows the games.
 
-It is under construction, and there is no release yet. It needs a Cute Chess that can load plug-ins, which for now is the
+It is under construction, and there is no release yet. It needs a Cute Chess that can load extensions, which for now is the
 branch [draughts](https://github.com/rhalbersma/cutechess/tree/draughts) of a fork. [The guide](doc/guide.md) says how to play
 a match.
 
@@ -45,13 +45,13 @@ libraries) in both Debug and Release mode:
 
 | Platform | Compiler | Standard Library | Stable | Qualification | Development | Status |
 | :------- | :------- | :--------------- | :----- | :------------ | :---------- | :----- |
-| Linux | GCC | libstdc++ | 15 | 16 | 17-SVN | [![GCC](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/gcc.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/gcc.yml) |
-| Windows | MinGW | libstdc++ | 15 | 16 | — | [![MinGW](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/mingw.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/mingw.yml) |
-| Linux | Clang | libstdc++ | 22 (libstdc++ 15) | 23 (libstdc++ 16) | 24-SVN (libstdc++ 17-SVN) | [![Clang](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/clang.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/clang.yml) |
-| Linux | Clang | libc++ | 22 | 23 | 24-SVN | [![Clang libc++](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/clang-libc%2B%2B.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/clang-libc%2B%2B.yml) |
-| macOS | Apple Clang | libc++ | 17.0.0 (Xcode 16.4) | 21.0.0 (Xcode 26.6) | — | [![Apple Clang](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/apple-clang.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/apple-clang.yml) |
-| Windows | Clang-CL | MSVC | 19.1.5 (VS 2022) | 20.1.8 (VS 2026) | 20.1.8 (VS 2026-Preview) | [![Clang-CL](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/clang-cl.yml) |
-| Windows | MSVC | MSVC | 2022 | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/msvc.yml) |
+| Linux | GCC | libstdc++ | 15 | 16 | 17-SVN | [![GCC](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/gcc.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/gcc.yml) |
+| Windows | MinGW | libstdc++ | 15 | 16 | — | [![MinGW](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/mingw.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/mingw.yml) |
+| Linux | Clang | libstdc++ | 22 (libstdc++ 15) | 23 (libstdc++ 16) | 24-SVN (libstdc++ 17-SVN) | [![Clang](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/clang.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/clang.yml) |
+| Linux | Clang | libc++ | 22 | 23 | 24-SVN | [![Clang libc++](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/clang-libc%2B%2B.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/clang-libc%2B%2B.yml) |
+| macOS | Apple Clang | libc++ | 17.0.0 (Xcode 16.4) | 21.0.0 (Xcode 26.6) | — | [![Apple Clang](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/apple-clang.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/apple-clang.yml) |
+| Windows | Clang-CL | MSVC | 19.1.5 (VS 2022) | 20.1.8 (VS 2026) | 20.1.8 (VS 2026-Preview) | [![Clang-CL](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/clang-cl.yml) |
+| Windows | MSVC | MSVC | 2022 | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/msvc.yml) |
 
 <!-- cpp-ci: end of what renders from .github/cpp-ci.toml -->
 
@@ -60,12 +60,12 @@ libraries) in both Debug and Release mode:
 Beyond the compilers, CI holds the coverage of the bridge at 100%, runs the sanitizers, analyzes the code with
 Clang-Tidy, MSVC's `/analyze` and CodeQL, and plays matches on Windows with the package itself:
 
-[![Coverage](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/coverage.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/coverage.yml)
-[![Sanitizers](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/sanitizers.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/sanitizers.yml)
-[![Clang-Tidy](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/clang-tidy.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/clang-tidy.yml)
-[![MSVC-Analyze](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/msvc-analyze.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/msvc-analyze.yml)
-[![CodeQL](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/codeql.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/codeql.yml)
-[![Package](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/package.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-plugin/actions/workflows/package.yml)
+[![Coverage](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/coverage.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/coverage.yml)
+[![Sanitizers](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/sanitizers.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/sanitizers.yml)
+[![Clang-Tidy](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/clang-tidy.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/clang-tidy.yml)
+[![MSVC-Analyze](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/msvc-analyze.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/msvc-analyze.yml)
+[![CodeQL](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/codeql.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/codeql.yml)
+[![Package](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/package.yml/badge.svg)](https://github.com/rhalbersma/cutechess-draughts-extension/actions/workflows/package.yml)
 
 ## License
 

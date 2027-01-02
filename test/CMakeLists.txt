@@ -11,9 +11,9 @@ find_package(
     unit_test_framework
 )
 
-add_library(cutechess_draughts_plugin_test_options INTERFACE)
+add_library(cutechess_draughts_extension_test_options INTERFACE)
 target_compile_definitions(
-    cutechess_draughts_plugin_test_options INTERFACE
+    cutechess_draughts_extension_test_options INTERFACE
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE  # https://github.com/boostorg/config/issues/207
     BOOST_ALL_NO_LIB
     BOOST_TEST_MAIN
@@ -22,20 +22,20 @@ target_compile_definitions(
     ENGINE="$<TARGET_FILE:engine>"
 )
 target_link_libraries(
-    cutechess_draughts_plugin_test_options INTERFACE
-    cutechess_draughts_plugin_protocols
-    cutechess_draughts_plugin_warnings
+    cutechess_draughts_extension_test_options INTERFACE
+    cutechess_draughts_extension_protocols
+    cutechess_draughts_extension_warnings
     Boost::unit_test_framework
 )
 
 # A Hub engine that plays the same move in every position.
 add_executable(engine program/engine.cpp)
 target_compile_features(engine PRIVATE cxx_std_23)
-target_link_libraries(engine PRIVATE cutechess_draughts_plugin_warnings)
+target_link_libraries(engine PRIVATE cutechess_draughts_extension_warnings)
 
 foreach(t bridge mailbox programs session)
     add_executable(test.${t} src/${t}.cpp)
-    target_link_libraries(test.${t} PRIVATE cutechess_draughts_plugin_test_options)
+    target_link_libraries(test.${t} PRIVATE cutechess_draughts_extension_test_options)
     add_dependencies(test.${t} hub_to_uci_bridge engine)
     add_test(NAME ${t} COMMAND test.${t} --log_level=test_suite)
     set_tests_properties(${t} PROPERTIES TIMEOUT 120)
