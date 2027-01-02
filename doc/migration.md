@@ -125,7 +125,8 @@ cutechess-cli ^
   -variant checkers ^
   -engine conf="Dark Horse 1.2" ^
   -engine conf="KingsRow 1.21" ^
-  -each st=0.1 timemargin=100 option.searchthreads=1 option.hashsize=128 option.book=0 ^
+  -each st=0.1 timemargin=100 ^
+    option.searchthreads=1 option.hashsize=128 option.book=0 ^
     option.enable_wld=1 option.max_dbpieces=8 option.dbmbytes=512 option.dbpath=C:\databases ^
   -openings file=extensions/draughts/openings/checkers/11-man.epd format=epd ^
   -games all -repeat ^
@@ -167,7 +168,8 @@ cutechess-cli ^
   -variant checkers ^
   -engine conf="Cake 1.89k" ^
   -engine conf="KingsRow 1.21" ^
-  -each st=60 option.book=3 ^
+  -each st=60 ^
+    option.book=3 ^
   -openings file=extensions/draughts/openings/checkers/3-move.epd format=epd ^
   -games all -repeat -rounds 2 ^
   -pgnout match.pdn
@@ -213,7 +215,8 @@ cutechess-cli ^
   -engine conf="Dark Horse 1.1.1" ^
   -engine conf="KingsRow 1.21" ^
   -engine conf="Cake 1.89f" ^
-  -each st=0.01 timemargin=100 option.searchthreads=1 option.hashsize=16 option.book=0 ^
+  -each st=0.01 timemargin=100 ^
+    option.searchthreads=1 option.hashsize=16 option.book=0 ^
     option.enable_wld=1 option.max_dbpieces=8 option.dbmbytes=2048 option.dbpath=C:\databases ^
   -openings file=extensions/draughts/openings/checkers/11-man.epd format=epd ^
   -games all -repeat ^
@@ -261,7 +264,8 @@ cutechess-cli ^
   -engine conf="GuiNN 2.4" ^
   -engine conf="CST" ^
   -engine conf="Colossus 2026b" ^
-  -each st=2 timemargin=100 option.book=3 ^
+  -each st=2 timemargin=100 ^
+    option.book=3 ^
   -openings file=extensions/draughts/openings/checkers/3-move.epd format=epd ^
   -games all -repeat ^
   -pgnout match.pdn
