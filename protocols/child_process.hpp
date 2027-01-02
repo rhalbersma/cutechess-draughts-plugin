@@ -30,6 +30,10 @@
 #include <sys/wait.h> // WNOHANG, waitpid
 #include <thread>     // sleep_for
 #include <unistd.h>   // STDIN_FILENO, STDOUT_FILENO, close, environ, pid_t, pipe, read, ssize_t, write
+#ifdef __APPLE__
+#include <Availability.h> // __MAC_OS_X_VERSION_MIN_REQUIRED
+#include <crt_externs.h>  // _NSGetEnviron
+#endif
 #endif
 
 namespace protocols {
@@ -179,8 +183,8 @@ public:
                 // A program that is gone is noticed when its output ends, and not by writing to it.
                 std::signal(SIGPIPE, SIG_IGN);
                 auto signals = sigset_t();
-                ::sigemptyset(&signals);
-                ::sigaddset(&signals, SIGPIPE);
+                sigemptyset(&signals); // on macOS these two are macros
+                sigaddset(&signals, SIGPIPE);
 
                 auto attributes = posix_spawnattr_t();
                 ::posix_spawnattr_init(&attributes);
@@ -190,7 +194,14 @@ public:
                 ::posix_spawn_file_actions_init(&actions);
                 ::posix_spawn_file_actions_adddup2(&actions, input[0], STDIN_FILENO);
                 ::posix_spawn_file_actions_adddup2(&actions, output[1], STDOUT_FILENO);
+#if defined(__APPLE__) and __MAC_OS_X_VERSION_MIN_REQUIRED >= 260000
+                ::posix_spawn_file_actions_addchdir(&actions, directory.c_str());
+#else
                 ::posix_spawn_file_actions_addchdir_np(&actions, directory.c_str());
+#endif
+#ifdef __APPLE__
+                auto* const environ = *::_NSGetEnviron();
+#endif
                 auto const error = ::posix_spawnp(&m_process, argv.front(), &actions, &attributes, argv.data(), environ);
                 ::posix_spawn_file_actions_destroy(&actions);
                 ::posix_spawnattr_destroy(&attributes);
