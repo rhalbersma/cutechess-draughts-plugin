@@ -389,10 +389,29 @@ cutechess-cli ^
   -openings file=extensions/draughts/openings/international/2move_ballots.pdn format=pgn ^
   -draw movenumber=40 movecount=5 score=7 ^
   -games all -repeat -rounds 13 -pgnout match.pdn
+extensions\draughts\matchreport match.pdn | bayeselo
 ```
 
 A round is all 79 openings with both colors, 158 games. The 2,000 games of that `tmgr.ini` are almost 13 rounds, and 13 whole ones
 are 2,054 games.
+
+This is the report of one round, as a trial: 3 seconds in place of 30, and neither engine with its databases.
+
+```text
+Name           W      L      D
+Scan 3.1      15     12    131
+KingsRow      12     15    131
+Elo difference: 6.6 +/- 22.4, nElo: 16.0 +/- 54.2, LOS: 71.8 %
+
+Rank Name       Elo    +    - games score oppo. draws
+   1 Scan 3.1     3   11   11   158   51%    -3   83%
+   2 KingsRow    -3   11   11   158   49%     3   83%
+          Sc Ki
+Scan 3.1     71
+KingsRow  28
+```
+
+That is far too short a match to say which one is better.
 
 ### What is different from Tmgr
 
