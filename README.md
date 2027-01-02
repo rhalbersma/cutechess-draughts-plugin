@@ -15,7 +15,7 @@ a match.
 
 | Folder | What is in it |
 |---|---|
-| `referee` | `dref`, which knows the rules, from [ludi-dref](https://github.com/rhalbersma/ludi-dref). It is added to a release |
+| `referee` | the program that knows the rules. It is added to a release |
 | `protocols` | the bridges, with which Cute Chess speaks UCI and an engine its own protocol |
 | `engines` | `catalog.json`, the engines that `cutechess-cli -install` installs from the websites of their authors |
 | `openings` | ballots to start games from, for several variants |
@@ -28,7 +28,7 @@ a match.
 | `proto=cb` | engines for [CheckerBoard](https://github.com/eygilbert/CheckerBoard), of 32 or 64 bits | `cb_to_hub_bridge` or `cb-32_to_hub_bridge` too |
 | `proto=dxp` | a program that waits for a DamExchange connection, or Dam 2.2 | `dxp_to_hub_bridge` too, and `dam-v2.2_to_hub_bridge` for Dam |
 
-The bridges for CheckerBoard and DamExchange come from [ludi-dctl](https://github.com/rhalbersma/ludi-dctl).
+The rules, and the bridges for CheckerBoard and DamExchange, come from [ludi-dctl](https://github.com/rhalbersma/ludi-dctl).
 
 ## Variants
 
