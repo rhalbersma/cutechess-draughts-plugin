@@ -10,7 +10,10 @@ An extension with which [Cute Chess](https://github.com/cutechess/cutechess) pla
 engines. Cute Chess runs the match, keeps the clocks and does the statistics; the extension knows the games.
 
 It is under construction, and there is no release yet. It needs a Cute Chess that can load extensions, which for now is the
-branch [draughts](https://github.com/rhalbersma/cutechess/tree/draughts) of a fork. [The guide](doc/guide.md) says how to play
+branch [draughts](https://github.com/rhalbersma/cutechess/tree/draughts) of a fork.
+
+[The manual](https://rhalbersma.github.io/cutechess-draughts-extension/) has each command for the Command Prompt, PowerShell and bash, with a button to copy it. A release has it
+too, in `manual\index.html`. It is made of the files here: [the guide](doc/guide.md) says how to play
 a match, and for who knows the matches of CheckerBoard, Hub or Tmgr, [this](doc/migration.md) has the same ones here.
 
 | Folder | What is in it |
@@ -18,6 +21,7 @@ a match, and for who knows the matches of CheckerBoard, Hub or Tmgr, [this](doc/
 | `referee` | the program that knows the rules. It is added to a release |
 | `protocols` | the bridges, with which Cute Chess speaks UCI and an engine its own protocol |
 | `engines` | `catalog.json`, the engines that `cutechess-cli -install` installs from the websites of their authors |
+| `manual` | the manual. It is added to a release |
 | `openings` | ballots to start games from, for several variants |
 | `unrar` | UnRAR, with which `-install` unpacks Kallisto. It is added to a release, with its own license |
 

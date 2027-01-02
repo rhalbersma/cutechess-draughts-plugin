@@ -1,13 +1,15 @@
 # Matches between draughts engines
 
-Cute Chess is a command line program: it has no board to look at. The examples are for Windows, where `^` at the end of a
-line says that the command goes on at the next line. On Linux that is `\`.
+Cute Chess is a command line program: it has no board to look at. [The manual](https://rhalbersma.github.io/cutechess-draughts-extension/) has each command for
+the Command Prompt, for PowerShell and for bash, with a button to copy it. On GitHub you only see them for the Command Prompt, where
+`^` at the end of a line says that the command goes on at the next line.
 
 ## Start
 
 1. Unpack Cute Chess in a folder of your own, not in "Program Files".
 2. Unpack the extension in the folder `extensions` beside `cutechess-cli`, so that there is an `extensions\draughts\extension.json`.
-3. Open the folder of `cutechess-cli` in Explorer, type `cmd` in the address bar and press Enter.
+3. Open the folder of `cutechess-cli` in Explorer, type `cmd` in the address bar and press Enter. For PowerShell, type
+   `powershell`.
 
 ## Engines
 

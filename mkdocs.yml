@@ -1,0 +1,66 @@
+#          Copyright Rein Halbersma 2027.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# The manual, built from the README and doc/: as a website by the pages workflow, and as files for the package by the
+# package workflow, which sets OFFLINE. tools/mkdocs_hooks.py shows each command for three command lines.
+
+site_name: Draughts for Cute Chess
+site_description: Matches between draughts and checkers engines
+site_url: https://rhalbersma.github.io/cutechess-draughts-extension/
+repo_url: https://github.com/rhalbersma/cutechess-draughts-extension
+repo_name: rhalbersma/cutechess-draughts-extension
+edit_uri: ""
+copyright: Copyright Rein Halbersma 2027, under the Boost Software License, Version 1.0
+
+docs_dir: doc
+
+hooks:
+  - tools/mkdocs_hooks.py
+
+nav:
+  - Overview: index.md
+  - Guide: guide.md
+  - Coming from another program: migration.md
+
+theme:
+  name: material
+  font: false
+  features:
+    - content.code.copy
+    - content.tabs.link
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+plugins:
+  - search
+  - offline:
+      enabled: !ENV [OFFLINE, false]
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn

@@ -112,6 +112,29 @@ jobs:
                 path: out
                 if-no-files-found: error
 
+    # The same manual as on the website, as files that open without a web server.
+    manual:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+              with:
+                persist-credentials: false
+
+            - name: build
+              env:
+                OFFLINE: "true"
+              run: |
+                  python3 -m venv "$RUNNER_TEMP/mkdocs"
+                  "$RUNNER_TEMP/mkdocs/bin/pip" install --quiet --require-hashes -r tools/mkdocs-requirements.txt
+                  "$RUNNER_TEMP/mkdocs/bin/mkdocs" build --strict --site-dir "$RUNNER_TEMP/manual"
+
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                name: manual
+                path: ${{ runner.temp }}/manual
+                if-no-files-found: error
+
     cutechess:
         name: cutechess-cli
         runs-on: windows-2022
@@ -155,7 +178,7 @@ jobs:
                 if-no-files-found: error
 
     package:
-        needs: [ ludi-dctl, bridge-32, cutechess ]
+        needs: [ ludi-dctl, bridge-32, manual, cutechess ]
         runs-on: windows-2022
         timeout-minutes: 60
         steps:
@@ -204,7 +227,8 @@ jobs:
                   cp parts/ludi-dctl-x64/example.matchreport.exe zip/draughts/matchreport.exe
                   cp unrar/build/unrar64/Release/UnRAR.exe zip/draughts/unrar/unrar.exe
                   cp unrar/license.txt zip/draughts/unrar
-                  cp -r extension.json engines openings LICENSE_1_0.txt README.md CHANGELOG.md doc zip/draughts
+                  cp -r extension.json engines openings LICENSE_1_0.txt CHANGELOG.md zip/draughts
+                  cp -r parts/manual zip/draughts
                   ls -lR zip
 
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

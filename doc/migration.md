@@ -2,6 +2,8 @@
 
 What you did in another program, and how you do it with Cute Chess and this extension. Your engines, their databases and your files
 with start positions stay where they are. [The guide](guide.md) says how to install and how to play a first match.
+On GitHub the commands are those for the Command Prompt, and [the manual](https://rhalbersma.github.io/cutechess-draughts-extension/migration/) has them for
+PowerShell and bash too.
 
 | | CheckerBoard | Hub | Tmgr | Cute Chess |
 |---|---|---|---|---|
