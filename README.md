@@ -20,6 +20,8 @@ a match.
 | `engines` | `catalog.json`, the engines that `cutechess-cli -install` installs from the websites of their authors |
 | `openings` | ballots to start games from, for several variants |
 
+A release has `matchreport` too, with which BayesElo makes ratings from the games of matches.
+
 ## Protocols
 
 | In Cute Chess | For | Through |

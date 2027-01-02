@@ -49,7 +49,7 @@ For any other engine, write it in `engines.json` beside `cutechess-cli` yourself
 
 ```bat
 cutechess-cli ^
-  -engine conf="Scan 3.1" -engine conf="AnaDam" ^
+  -engine conf="Scan 3.1" -engine conf="AnaDam 2026-12-29" ^
   -each tc=10+0.1 -variant international ^
   -openings file=extensions/draughts/openings/international/3-move.epd format=epd order=random ^
   -games 2 -repeat -rounds 50 -pgnout games.pdn
@@ -57,6 +57,19 @@ cutechess-cli ^
 
 [The README](../README.md#variants) has the other variants. `-concurrency 4` plays four games at a time, `-help` shows
 all options, and Ctrl+C stops the match.
+
+## Ratings
+
+Cute Chess shows the Elo difference of two engines itself. For one list of ratings over many matches there is
+[BayesElo](https://www.remi-coulom.fr/Bayesian-Elo/). With `bayeselo` in the same folder:
+
+```bat
+extensions\draughts\matchreport games.pdn | bayeselo
+```
+
+It takes more than one file, and results as 1-0 or as 2-0, so matches that were not played in Cute Chess can be added. After
+the ratings comes how likely each engine is to be better than each other, in tenths of a percent. With only a few games
+neither means much.
 
 ## Engines for CheckerBoard
 

@@ -127,6 +127,17 @@ def damexchange():
             process.kill()
 
 
+def matchreport():
+    (package / "test.pdn").unlink(missing_ok=True) # to which a match adds its games
+    match(4, *engine("scan", "name=One"), *engine("scan", "name=Other"), "-each", "tc=1+0.1",
+          "-variant", "international-breakthrough", "-games", 4)
+    report = subprocess.run([extension / f"matchreport{suffix}", package / "test.pdn"], check=True,
+                            stdout=subprocess.PIPE, text=True).stdout
+    print(report, flush=True)
+    if report.count("addplayer") != 2 or report.count("addresult") != 4:
+        sys.exit("the report does not have the match")
+
+
 def dam():
     openings = ("-openings", f"file={extension}/openings/international/2-move.epd", "format=epd", "order=random")
     match(2, *engine("dam"), *engine("scan"), "-each", "tc=1:00", "-variant", "international",
@@ -139,7 +150,7 @@ def dam():
 print(run("-version"), run("-install"))
 # Each of them, so that one run shows all that is wrong
 failures = []
-for part in (install, hub, *((checkerboard, dam) if windows else ()), damexchange):
+for part in (install, hub, matchreport, *((checkerboard, dam) if windows else ()), damexchange):
     try:
         part()
     except (SystemExit, Exception) as failure:

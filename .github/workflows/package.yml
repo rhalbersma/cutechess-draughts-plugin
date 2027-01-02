@@ -21,9 +21,9 @@ concurrency:
 
 env:
   # The bridges to engines for CheckerBoard and to programs with DamExchange
-  LUDI_DCTL: 880423ca14fc90f611df6514db284acfdbaadf3d
+  LUDI_DCTL: 03620ddcbb2512380df2207d05f0273829cb51c7
   # Cute Chess with extensions
-  CUTECHESS: 608da16eeb8c8bd365f816ac1e1a741072d702e3
+  CUTECHESS: c9dfa7f34a087ed6cb26b3cfa70a4645a8baf88b
 
 jobs:
     bridges:
@@ -34,7 +34,7 @@ jobs:
           fail-fast: false
           matrix:
             include:
-              - { arch: x64, triplet: x64-windows, targets: example.cb_to_hub_bridge example.dxp_to_hub_bridge example.dxp example.dxp_line }
+              - { arch: x64, triplet: x64-windows, targets: example.cb_to_hub_bridge example.dxp_to_hub_bridge example.dxp example.dxp_line example.matchreport }
               - { arch: Win32, triplet: x86-windows, targets: example.cb_to_hub_bridge example.cb.checkers }
         steps:
             - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -150,6 +150,7 @@ jobs:
                   cp parts/bridges-x64/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb_to_hub_bridge.exe
                   cp parts/bridges-Win32/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb-32_to_hub_bridge.exe
                   cp parts/bridges-x64/example.dxp_to_hub_bridge.exe zip/draughts/protocols/dxp_to_hub_bridge.exe
+                  cp parts/bridges-x64/example.matchreport.exe zip/draughts/matchreport.exe
                   cp -r extension.json engines openings LICENSE_1_0.txt README.md CHANGELOG.md doc zip/draughts
                   ls -lR zip
 
