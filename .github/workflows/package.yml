@@ -37,7 +37,7 @@ jobs:
               - { arch: x64, triplet: x64-windows, targets: example.cb_to_hub_bridge example.dxp_to_hub_bridge example.dxp example.dxp_line example.matchreport }
               - { arch: Win32, triplet: x86-windows, targets: example.cb_to_hub_bridge example.cb.checkers }
         steps:
-            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                 repository: rhalbersma/ludi-dctl
                 ref: ${{ env.LUDI_DCTL }}
@@ -75,14 +75,14 @@ jobs:
         runs-on: windows-2022
         timeout-minutes: 60
         steps:
-            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                 repository: rhalbersma/cutechess
                 ref: ${{ env.CUTECHESS }}
                 persist-credentials: false
 
             - name: install qt 6.x
-              uses: jurplel/install-qt-action@48d3ad6db93f3627c8ee7a0454bc6f3744f7e730 # v4.3.1
+              uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
               with:
                 version: 6.8.3
 
@@ -117,7 +117,7 @@ jobs:
         runs-on: windows-2022
         timeout-minutes: 60
         steps:
-            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                 persist-credentials: false
 
