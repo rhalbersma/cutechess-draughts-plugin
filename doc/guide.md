@@ -52,7 +52,7 @@ cutechess-cli ^
   -engine conf="Scan 3.1" -engine conf="AnaDam 2026-12-29" ^
   -each tc=10+0.1 -variant international ^
   -openings file=extensions/draughts/openings/international/3-move.epd format=epd order=random ^
-  -games 2 -repeat -rounds 50 -pgnout games.pdn
+  -games 100 -repeat -pgnout games.pdn
 ```
 
 [The README](../README.md#variants) has the other variants. `-concurrency 4` plays four games at a time, `-help` shows

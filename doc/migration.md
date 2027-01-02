@@ -327,8 +327,11 @@ cutechess-cli ^
   -each tc=75/30 -variant international -maxmoves 75 ^
   -openings file=extensions/draughts/openings/international/2move_ballots.pdn format=pgn ^
   -draw movenumber=40 movecount=5 score=7 ^
-  -games 2 -repeat -rounds 1000 -pgnout match.pdn
+  -games all -repeat -rounds 13 -pgnout match.pdn
 ```
+
+A round is all 79 openings with both colors, 158 games. The 2,000 games of that `tmgr.ini` are almost 13 rounds, and 13 whole ones
+are 2,054 games.
 
 **What is different**
 
