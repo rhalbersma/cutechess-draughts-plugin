@@ -8,7 +8,7 @@
 
 An extension with which [Cute Chess](https://cutechess.com/) plays matches between draughts and checkers engines: 12 variants, each
 also as giveaway and as breakthrough, and engines for Hub, CheckerBoard and DamExchange. Cute Chess runs the match, keeps the clocks
-and does the statistics; the extension knows the games.
+and does the statistics; the extension knows the games. So nobody has to write a tournament manager for draughts anymore.
 
 It is under construction, and there is no release yet. It needs a Cute Chess that can load extensions, which for now is the
 branch [draughts](https://github.com/rhalbersma/cutechess/tree/draughts) of a fork.
@@ -17,8 +17,9 @@ branch [draughts](https://github.com/rhalbersma/cutechess/tree/draughts) of a fo
 Command Prompt, PowerShell and bash, with a button to copy it. A release has it too, in `manual\index.html`. It is made of the files here:
 
 - [Introduction](doc/index.md): what Cute Chess is, what this extension adds to it, and the variants and engines
-- [Guide](doc/guide.md): how to install it and play a match
-- [Coming from another program](doc/migration.md): the matches of CheckerBoard, Hub and Tmgr in Cute Chess
+- [Installation](doc/installation.md): Cute Chess, the extension and engines
+- [Examples](doc/examples.md): self-play, a match, a gauntlet and a round robin
+- [Migration](doc/migration.md): what you did in CheckerBoard, DamExchange, Hub or Tmgr, and how you do it here
 
 | Folder | What is in it |
 |---|---|

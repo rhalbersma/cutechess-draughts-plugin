@@ -1,10 +1,10 @@
-# Matches between draughts engines
+# Installation
 
-Cute Chess is a command line program: it has no board to look at. [The manual](https://rhalbersma.github.io/cutechess-draughts-extension/) has each command for
-the Command Prompt, for PowerShell and for bash, with a button to copy it. On GitHub you only see them for the Command Prompt, where
-`^` at the end of a line says that the command goes on at the next line.
+`cutechess-cli` is a command line program: it has no board to look at.
+[The manual](https://rhalbersma.github.io/cutechess-draughts-extension/installation/) has each command for the Command Prompt, for PowerShell and for bash, with a button to copy it. On GitHub you only see them for the
+Command Prompt, where `^` at the end of a line says that the command goes on at the next line.
 
-## Start
+## Cute Chess and the extension
 
 1. Unpack Cute Chess in a folder of your own, not in "Program Files".
 2. Unpack the extension in the folder `extensions` beside `cutechess-cli`, so that there is an `extensions\draughts\extension.json`.
@@ -45,7 +45,7 @@ For any other engine, write it in `engines.json` beside `cutechess-cli` yourself
 | `cb` | the DLL of an engine for CheckerBoard, of 32 or 64 bits |
 | `dxp` | `DAM.EXE` of Dam 2.2, or [another program with DamExchange](#other-programs-with-damexchange), such as `localhost:27531` or `COM2` |
 
-## A match
+## A first match
 
 100 games of international draughts, 10 seconds and 0.1 second a move, from 50 openings that are each played twice:
 
@@ -61,24 +61,7 @@ cutechess-cli ^
 ```
 
 [The introduction](index.md#variants) has the other variants. `-concurrency 4` plays four games at a time, `-help` shows
-all options, and Ctrl+C stops the match.
-
-## Ratings
-
-Cute Chess shows the Elo difference of two engines itself. For one list of ratings over many matches there is
-[BayesElo](https://www.remi-coulom.fr/Bayesian-Elo/). With `bayeselo` in the same folder:
-
-```bat
-extensions\draughts\matchreport games.pdn | bayeselo
-```
-
-It takes more than one file, and results as 1-0 or as 2-0, so matches that were not played in Cute Chess can be added. That
-goes for checkers from CheckerBoard too, where 1-0 is a win for black. First come the wins, losses and draws of each engine,
-and for two engines the Elo difference and the likelihood of superiority (LOS) with a decimal, as Cute Chess has them.
-Between those is normalized Elo (nElo), which compares the difference with the spread of the results. So it still shows an
-improvement where nearly all games are draws and Elo hardly moves. Then come the ratings of BayesElo, whose `+` and `-` are
-margins and not wins and losses, and how likely it thinks each engine is to be better than each other, in percent. With only a
-few games neither means much. [The migration guide](migration.md#a-match) has examples for a match, a gauntlet and a round robin.
+all options, and Ctrl+C stops the match. [The examples](examples.md) have the other kinds of matches, and their ratings.
 
 ## Engines for CheckerBoard
 

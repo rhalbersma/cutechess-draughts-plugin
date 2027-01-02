@@ -21,8 +21,9 @@ hooks:
 
 nav:
   - Introduction: index.md
-  - Guide: guide.md
-  - Coming from another program: migration.md
+  - Installation: installation.md
+  - Examples: examples.md
+  - Migration: migration.md
 
 theme:
   name: material

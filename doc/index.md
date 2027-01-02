@@ -3,6 +3,11 @@
 [Cute Chess](https://cutechess.com/) is a set of tools for working with chess engines, on Windows, Linux and macOS. This extension
 makes it play draughts and checkers.
 
+**You no longer have to write your own tournament manager.** Write an engine that speaks Hub, CheckerBoard, DamExchange or UCI, and
+everything around it is there: matches, gauntlets and round robins, clocks, openings, several games at a time, game files, ratings, and
+the kind of test by which Stockfish decides on each change. Chess has used Cute Chess for years, and here it works for all
+[variants of draughts](#variants).
+
 ## Cute Chess
 
 Cute Chess consists of:
@@ -60,8 +65,9 @@ The Cute Chess of its authors can't load extensions yet. Until it can, use
 [the version that goes with this extension](https://github.com/rhalbersma/cutechess/tree/draughts). There are packages of both for
 Windows.
 
-[The guide](guide.md) says how to install it and play a first match. If you know CheckerBoard, Hub or Tmgr, you find
-[the same matches here](migration.md).
+- [Installation](installation.md): Cute Chess, the extension and engines, up to a first match
+- [Examples](examples.md): self-play, a match, a gauntlet and a round robin
+- [Migration](migration.md): what you did in CheckerBoard, DamExchange, Hub or Tmgr, and how you do it here
 
 ## Protocols
 
@@ -71,7 +77,7 @@ Windows.
 | `proto=cb` | engines for [CheckerBoard](https://github.com/eygilbert/CheckerBoard), of 32 or 64 bits | `cb_to_uci_bridge` or `cb-32_to_uci_bridge` |
 | `proto=dxp` | a program with DamExchange, whether it waits for a connection or makes one, and Dam 2.2 | `dxp_to_uci_bridge`, and `dam-v2.2_to_uci_bridge` for Dam |
 
-`dxp_to_hub_bridge` is not for Cute Chess: with it, [Tmgr](migration.md#a-program-with-damexchange-in-tmgr) and other programs for
+`dxp_to_hub_bridge` is not for Cute Chess: with it, [Tmgr](migration.md#a-match-in-tmgr), [Hub](migration.md#by-hand-in-hub) and other programs for
 Hub can play against a program with DamExchange.
 
 ## Variants
