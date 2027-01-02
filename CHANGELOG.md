@@ -6,4 +6,4 @@
   programs that wait for a DamExchange connection, and to Dam 2.2.
 - Twelve variants of draughts and checkers, each also as giveaway and as breakthrough.
 - `matchreport` has BayesElo make ratings from PDN files.
-- A catalog of 17 engines for `cutechess-cli -install`, among them all that come with CheckerBoard, and ballots for six variants.
+- A catalog of 19 engines for `cutechess-cli -install`, among them all that come with CheckerBoard, and ballots for six variants.

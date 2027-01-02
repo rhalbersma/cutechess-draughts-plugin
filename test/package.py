@@ -75,6 +75,7 @@ def hub():
     match(12 if windows else 2, *engine("scan"), *engine("anadam"), *others,
           "-each", "tc=3+0.1", "-variant", "international", "-maxmoves", 30, "-games", 2, "-repeat",
           "-openings", f"file={extension}/openings/international/3-move.epd", "format=epd", "order=random")
+    match(2, *engine("pandora"), *engine("scan"), "-each", "tc=3+0.1", "-variant", "international", "-maxmoves", 30, "-games", 2)
     if windows:
         match(2, *engine("run-fryske"), *engine("scan"), "-each", "tc=3+0.1",
               "-variant", "frisian", "-maxmoves", 30, "-games", 2)
@@ -91,7 +92,8 @@ def checkerboard():
                                    ("checkers", "easy-checkers", "cake"),
                                    ("checkers-giveaway", "suicidal-cake", "suicidal-cake"),
                                    ("checkers-breakthrough", "kingscourt-cake", "kingscourt-cake"),
-                                   ("italian", "kingsrow-italian", "dama")):
+                                   ("italian", "kingsrow-italian", "dama"),
+                                   ("russian", "kestog", "kestog")):
         match(2, *engine(first, "name=One"), *engine(second, "name=Other"), "-each", "tc=1+0.1",
               "-variant", variant, "-maxmoves", 30, "-games", 2)
 

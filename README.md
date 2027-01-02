@@ -41,7 +41,7 @@ The rules, and the bridges for CheckerBoard and DamExchange, come from [ludi-dct
 
 | Variant | Engines |
 |---|---|
-| `international` | Scan, KingsRow International, AnaDam, Tavola, Dam 2.2 |
+| `international` | Scan, KingsRow International, Pandora, AnaDam, Tavola, Dam 2.2 |
 | `international-giveaway` | Scan |
 | `international-breakthrough` | Scan |
 | `killer` | Scan |
@@ -50,8 +50,9 @@ The rules, and the bridges for CheckerBoard and DamExchange, come from [ludi-dct
 | `checkers-giveaway` | Suicidal Cake |
 | `checkers-breakthrough` | Kingscourt Cake |
 | `italian` | KingsRow Italian, Dama Italiana |
+| `russian` | KestoG |
 
-All of them run on Windows. Scan and AnaDam have a version for Linux too, and Scan one for macOS.
+All of them run on Windows. Scan, Pandora and AnaDam have a version for Linux too, and Scan one for macOS.
 
 ## Continuous Integration
 
