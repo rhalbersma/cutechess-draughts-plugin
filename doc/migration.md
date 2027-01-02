@@ -122,12 +122,17 @@ a move, with one thread, 128 MB for the hash table, 512 MB for a database of 8 p
 
 ```bat
 cutechess-cli ^
-  -engine conf="Dark Horse 1.2" -engine conf="KingsRow 1.21" ^
-  -each st=0.1 timemargin=100 option.book=0 option.searchthreads=1 option.hashsize=128 ^
-  option.enable_wld=1 option.max_dbpieces=8 option.dbmbytes=512 option.dbpath=C:\databases ^
   -variant checkers ^
+  -engine conf="Dark Horse 1.2" ^
+  -engine conf="KingsRow 1.21" ^
+  -each st=0.1 timemargin=100 option.searchthreads=1 option.hashsize=128 option.book=0 ^
+    option.enable_wld=1 option.max_dbpieces=8 option.dbmbytes=512 option.dbpath=C:\databases ^
   -openings file=extensions/draughts/openings/checkers/11-man.epd format=epd ^
-  -games all -repeat -pgnout match.pdn
+  -games all -repeat ^
+  -pgnout match.pdn
+```
+
+```bat
 extensions\draughts\matchreport match.pdn | bayeselo
 ```
 
@@ -159,10 +164,16 @@ both colors. That was at 1 minute a move, and with their own opening books. With
 
 ```bat
 cutechess-cli ^
-  -engine conf="Cake 1.89k" -engine conf="KingsRow 1.21" ^
-  -each st=60 option.book=3 -variant checkers ^
+  -variant checkers ^
+  -engine conf="Cake 1.89k" ^
+  -engine conf="KingsRow 1.21" ^
+  -each st=60 option.book=3 ^
   -openings file=extensions/draughts/openings/checkers/3-move.epd format=epd ^
-  -games all -repeat -rounds 2 -pgnout match.pdn
+  -games all -repeat -rounds 2 ^
+  -pgnout match.pdn
+```
+
+```bat
 extensions\draughts\matchreport match.pdn | bayeselo
 ```
 
@@ -195,13 +206,21 @@ Dark Horse 1.2 also played three engines from the same 2,253 ballots, at 0.01 se
 and here it is one command:
 
 ```bat
-cutechess-cli -tournament gauntlet ^
-  -engine conf="Dark Horse 1.2" -engine conf="Dark Horse 1.1.1" -engine conf="KingsRow 1.21" -engine conf="Cake 1.89f" ^
-  -each st=0.01 timemargin=100 option.book=0 option.searchthreads=1 option.hashsize=16 ^
-  option.enable_wld=1 option.max_dbpieces=8 option.dbmbytes=2048 option.dbpath=C:\databases ^
+cutechess-cli ^
   -variant checkers ^
+  -tournament gauntlet ^
+  -engine conf="Dark Horse 1.2" ^
+  -engine conf="Dark Horse 1.1.1" ^
+  -engine conf="KingsRow 1.21" ^
+  -engine conf="Cake 1.89f" ^
+  -each st=0.01 timemargin=100 option.searchthreads=1 option.hashsize=16 option.book=0 ^
+    option.enable_wld=1 option.max_dbpieces=8 option.dbmbytes=2048 option.dbpath=C:\databases ^
   -openings file=extensions/draughts/openings/checkers/11-man.epd format=epd ^
-  -games all -repeat -pgnout match.pdn
+  -games all -repeat ^
+  -pgnout match.pdn
+```
+
+```bat
 extensions\draughts\matchreport match.pdn | bayeselo
 ```
 
@@ -235,11 +254,20 @@ move, from all 156 ballots of 3 moves, with opening books and large databases:
 
 ```bat
 cutechess-cli ^
-  -engine conf="KingsRow 1.21" -engine conf="Dark Horse 1.1.1" -engine conf="Cake 1.89k" ^
-  -engine conf="GuiNN 2.4" -engine conf="CST" -engine conf="Colossus 2026b" ^
-  -each st=2 timemargin=100 option.book=3 -variant checkers ^
+  -variant checkers ^
+  -engine conf="KingsRow 1.21" ^
+  -engine conf="Dark Horse 1.1.1" ^
+  -engine conf="Cake 1.89k" ^
+  -engine conf="GuiNN 2.4" ^
+  -engine conf="CST" ^
+  -engine conf="Colossus 2026b" ^
+  -each st=2 timemargin=100 option.book=3 ^
   -openings file=extensions/draughts/openings/checkers/3-move.epd format=epd ^
-  -games all -repeat -pgnout match.pdn
+  -games all -repeat ^
+  -pgnout match.pdn
+```
+
+```bat
 extensions\draughts\matchreport match.pdn | bayeselo
 ```
 
@@ -273,10 +301,18 @@ file, and `-games 2`. This one has 10 rounds:
 
 ```bat
 cutechess-cli ^
-  -engine conf="KingsRow 1.21" -engine conf="Dark Horse 1.2" -engine conf="Cake 1.89k" -engine conf="GuiNN 2.4" ^
-  -each tc=15:00+5 -variant checkers ^
+  -variant checkers ^
+  -engine conf="KingsRow 1.21" ^
+  -engine conf="Dark Horse 1.2" ^
+  -engine conf="Cake 1.89k" ^
+  -engine conf="GuiNN 2.4" ^
+  -each tc=15:00+5 ^
   -openings file=extensions/draughts/openings/checkers/3-move.epd format=epd order=random policy=round ^
-  -games 2 -rounds 10 -pgnout tournament.pdn
+  -games 2 -rounds 10 ^
+  -pgnout tournament.pdn
+```
+
+```bat
 extensions\draughts\matchreport tournament.pdn | bayeselo
 ```
 
@@ -384,11 +420,17 @@ This is the `tmgr.ini` that comes with Tmgr, without the settings of the engines
 
 ```bat
 cutechess-cli ^
-  -engine conf="KingsRow" -engine conf="Scan 3.1" ^
-  -each tc=75/30 -variant international -maxmoves 75 ^
+  -variant international ^
+  -engine conf="KingsRow" ^
+  -engine conf="Scan 3.1" ^
+  -each tc=75/30 ^
   -openings file=extensions/draughts/openings/international/2move_ballots.pdn format=pgn ^
-  -draw movenumber=40 movecount=5 score=7 ^
-  -games all -repeat -rounds 13 -pgnout match.pdn
+  -games all -repeat -rounds 13 ^
+  -maxmoves 75 -draw movenumber=40 movecount=5 score=7 ^
+  -pgnout match.pdn
+```
+
+```bat
 extensions\draughts\matchreport match.pdn | bayeselo
 ```
 

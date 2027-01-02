@@ -49,10 +49,13 @@ For any other engine, write it in `engines.json` beside `cutechess-cli` yourself
 
 ```bat
 cutechess-cli ^
-  -engine conf="Scan 3.1" -engine conf="AnaDam 2026-12-29" ^
-  -each tc=10+0.1 -variant international ^
+  -variant international ^
+  -engine conf="Scan 3.1" ^
+  -engine conf="AnaDam 2026-12-29" ^
+  -each tc=10+0.1 ^
   -openings file=extensions/draughts/openings/international/3-move.epd format=epd order=random ^
-  -games 100 -repeat -pgnout games.pdn
+  -games 100 -repeat ^
+  -pgnout games.pdn
 ```
 
 [The README](../README.md#variants) has the other variants. `-concurrency 4` plays four games at a time, `-help` shows
@@ -131,8 +134,12 @@ asks whether you accept a game, accept it, and have the computer play. Cute Ches
 
 ```bat
 cutechess-cli ^
-  -engine name=KingsRow proto=dxp cmd=localhost:27531 -engine conf="Scan 3.1" ^
-  -each tc=5:00 -variant international -games 2 -pgnout games.pdn
+  -variant international ^
+  -engine name=KingsRow proto=dxp cmd=localhost:27531 ^
+  -engine conf="Scan 3.1" ^
+  -each tc=5:00 ^
+  -games 2 ^
+  -pgnout games.pdn
 ```
 
 **The other program initiates.** Say so with `arg=initiator`, start Cute Chess first, and then have the other program make a
@@ -140,8 +147,12 @@ connection and start its match:
 
 ```bat
 cutechess-cli ^
-  -engine name=KingsRow proto=dxp cmd=localhost:27531 arg=initiator tscale=10 -engine conf="Scan 3.1" ^
-  -each tc=5:00 -variant international -games 2 -pgnout games.pdn
+  -variant international ^
+  -engine name=KingsRow proto=dxp cmd=localhost:27531 arg=initiator tscale=10 ^
+  -engine conf="Scan 3.1" ^
+  -each tc=5:00 ^
+  -games 2 ^
+  -pgnout games.pdn
 ```
 
 Now both programs have a match of their own, and the two must be the same. Set the other program to the same time and the same
