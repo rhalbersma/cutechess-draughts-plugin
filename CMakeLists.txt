@@ -29,6 +29,9 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin)
 set(LUDI_DREF_SHARED OFF)
 set(LUDI_DREF_PROGRAM ON)
 set(LUDI_DREF_STATIC_RUNTIME ${CUTECHESS_DRAUGHTS_EXTENSION_STATIC_RUNTIME})
+if(MINGW)
+    add_compile_options(-Wa,-mbig-obj) # the referee without optimization has more sections than an object file usually can
+endif()
 include(FetchContent)
 FetchContent_Declare(
     ludi-dref

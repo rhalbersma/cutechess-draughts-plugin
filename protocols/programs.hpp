@@ -9,10 +9,11 @@
 #include <ludi/dctl/ui/hub.hpp> // read_number
 #include <algorithm>            // equal
 #include <cctype>               // isdigit, tolower
+#include <cstdint>              // uint32_t
 #include <filesystem>           // absolute, canonical, current_path, exists, path, temp_directory_path
 #include <format>               // format
 #include <fstream>              // ifstream
-#include <ios>                  // binary
+#include <ios>                  // binary, streamoff
 #include <optional>             // optional
 #include <stdexcept>            // runtime_error
 #include <string>               // string
@@ -84,16 +85,16 @@ struct program
 {
         constexpr auto place_of_offset = 0x3c;
         constexpr auto size_of_mark    = 4;
-        constexpr auto i386            = 0x14c;
+        constexpr auto i386            = 0x14cU;
 
         auto file       = std::ifstream(library, std::ios::binary);
-        auto const byte = [&] -> int { return file.get(); };
+        auto const byte = [&] -> std::uint32_t { return static_cast<std::uint32_t>(file.get()); };
         file.seekg(place_of_offset);
-        auto offset = 0;
+        auto offset = std::uint32_t(0);
         for (auto shift = 0; shift < 32; shift += 8) { // NOLINT(readability-magic-numbers): the bits of four bytes
                 offset |= byte() << shift;
         }
-        file.seekg(offset + size_of_mark);
+        file.seekg(static_cast<std::streamoff>(offset) + size_of_mark);
         auto const low = byte();
         return file.good() and (low | (byte() << 8)) == i386; // NOLINT(readability-magic-numbers): the bits of a byte
 }

@@ -3,9 +3,11 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <chrono>   // seconds
 #include <cstdlib>  // EXIT_FAILURE, EXIT_SUCCESS
 #include <iostream> // cin, cout, endl
 #include <string>   // getline, string
+#include <thread>   // sleep_for
 
 // A Hub engine that always plays 32-28. With an argument it does something wrong: deaf does not end, slow thinks until it
 // has to stop, and short ends when it gets a position.
@@ -32,5 +34,6 @@ auto main(int argc, char* argv[]) -> int
                 }
         }
         while (fault == "deaf") {
+                std::this_thread::sleep_for(std::chrono::seconds(1)); // without it the compiler may leave out the loop
         }
 }

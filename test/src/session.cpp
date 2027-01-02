@@ -137,7 +137,8 @@ BOOST_AUTO_TEST_CASE(AnEngineWithoutAClockIsStopped)
         auto inbox     = protocols::mailbox<protocols::news>();
         auto said      = std::string();
         auto const say = [&](std::string_view text) -> void {
-                (said += text) += '|';
+                said += text;
+                said += '|';
                 if (text.starts_with("bestmove")) {
                         inbox.push(protocols::from_caller("quit"));
                 }

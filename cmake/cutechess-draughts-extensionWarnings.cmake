@@ -33,6 +33,8 @@ set(cxx_compile_options_warnings
         -Wno-disabled-macro-expansion       # triggered by Boost.Test
         -Wno-global-constructors            # triggered by Boost.Test
         -Wno-used-but-marked-unused         # triggered by Boost.Test
+        -Wno-lifetime-safety-intra-tu-suggestions             # Clang 23 and 24-SVN; suggests [[clang::lifetimebound]], as in ludi-tree
+        -Wno-lifetime-safety-intra-tu-constructor-suggestions # ditto, for the two functions that a bridge moves into itself
     >
     $<$<CXX_COMPILER_ID:GNU>:
         -Wall

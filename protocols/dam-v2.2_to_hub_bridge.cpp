@@ -17,8 +17,13 @@
  */
 
 #define WIN32_LEAN_AND_MEAN
-#include <winsock2.h>
+#ifdef _MSC_VER
+#include <WinSock2.h> // as the SDK spells them
+#include <Windows.h>
+#else
+#include <winsock2.h> // as MinGW does
 #include <windows.h>
+#endif
 
 #include <cstdio>
 #include <optional>
@@ -282,7 +287,8 @@ public:
         Network()
         {
                 WSADATA data;
-                WSAStartup(MAKEWORD(2, 2), &data);
+                if (WSAStartup(MAKEWORD(2, 2), &data) != 0)
+                        throw std::runtime_error("Windows has no network");
         }
 
         ~Network()

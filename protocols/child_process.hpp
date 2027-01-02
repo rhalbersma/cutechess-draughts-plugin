@@ -20,7 +20,11 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <windows.h>
+#ifdef _MSC_VER
+#include <Windows.h> // as the SDK spells it
+#else
+#include <windows.h> // as MinGW does
+#endif
 #else
 #include <algorithm>  // max
 #include <array>      // array
@@ -234,7 +238,7 @@ public:
 
         void send(std::string_view line) const
         {
-                auto text = std::string(line) + '\n';
+                auto const text = std::string(line) + '\n';
                 for (auto rest = std::string_view(text); m_input != none and not rest.empty();) {
 #ifdef _WIN32
                         auto count = DWORD(0);
