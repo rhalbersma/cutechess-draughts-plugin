@@ -32,7 +32,7 @@ jobs:
     uses: rhalbersma/cpp-ci/.github/workflows/msvc-analyze.yml@281a9f771779dff1faac464c9f0b2ebd00589106 # main
     with:
       # The bridge for Dam is a program for Windows alone, which no other analysis sees.
-      build_targets: ^(hub_to_uci_bridge|dam-v2[.]2_to_hub_bridge)$
+      build_targets: ^(hub|cb|dxp|dam-v2[.]2)_to_uci_bridge$
 
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:

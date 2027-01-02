@@ -144,10 +144,10 @@ there.
 
 ## What goes where
 
-The extension knows the games and Cute Chess does not. The rules are in ludi-dctl, and ludi-dref is the referee: nothing
+The extension knows the games and Cute Chess does not. The rules and the referee are in ludi-dctl: nothing
 here decides whether a move is legal. Under `protocols/`, a bridge translates from one protocol to the next and is named
-after both, as `hub_to_uci_bridge`. What only the operating system can do is in `child_process.hpp`, so that the rest is
-the same on every system and can be tested without an engine.
+after both, as `hub_to_uci_bridge`. What speaks to an engine is in `engines.hpp`, so that `bridge.hpp` can be
+tested without one. What only an operating system can do is in the examples of ludi-dctl, whose headers the bridges use.
 
 ## CI queue
 

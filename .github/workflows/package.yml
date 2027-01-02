@@ -20,30 +20,41 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The bridges to engines for CheckerBoard and to programs with DamExchange
-  LUDI_DCTL: ecb64066d8f02480b6e9794960040cc3abbe75a6
   # Cute Chess with extensions
-  CUTECHESS: c9dfa7f34a087ed6cb26b3cfa70a4645a8baf88b
+  CUTECHESS: 950991a25d800e4ee7999fb5dca462c4bb2c7775
   # What unpacks Kallisto, which the tar of Windows cannot
   UNRAR: 7.2.3
   UNRAR_SHA256: 3995af0aa32b1505a566da053725551a1f0698dc42b2fdf7ba7d65db0d004e33
 
 jobs:
-    bridges:
-        name: bridges ${{ matrix.arch }}
+    # What ludi-dctl has: matchreport for the package, and for its test two other programs with DamExchange and an old engine for
+    # CheckerBoard. It is the same commit as that of the rules.
+    ludi-dctl:
+        name: ludi-dctl ${{ matrix.arch }}
         runs-on: windows-2022
         timeout-minutes: 60
         strategy:
           fail-fast: false
           matrix:
             include:
-              - { arch: x64, triplet: x64-windows, targets: example.cb_to_hub_bridge example.dxp_to_hub_bridge example.dxp example.dxp_line example.matchreport }
-              - { arch: Win32, triplet: x86-windows, targets: example.cb_to_hub_bridge example.cb.checkers }
+              - { arch: x64, triplet: x64-windows, targets: example.dxp example.dxp_line example.matchreport }
+              - { arch: Win32, triplet: x86-windows, targets: example.cb.checkers }
         steps:
             - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
               with:
+                sparse-checkout: CMakeLists.txt
+                sparse-checkout-cone-mode: false
+                persist-credentials: false
+
+            - name: find ludi-dctl
+              id: ludi-dctl
+              shell: bash
+              run: sed -nE 's/^ *GIT_TAG ([0-9a-f]{40}).*/commit=\1/p' CMakeLists.txt >> "$GITHUB_OUTPUT"
+
+            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+              with:
                 repository: rhalbersma/ludi-dctl
-                ref: ${{ env.LUDI_DCTL }}
+                ref: ${{ steps.ludi-dctl.outputs.commit }}
                 persist-credentials: false
 
             - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
@@ -69,7 +80,35 @@ jobs:
 
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
-                name: bridges-${{ matrix.arch }}
+                name: ludi-dctl-${{ matrix.arch }}
+                path: out
+                if-no-files-found: error
+
+    # The bridge to engines for CheckerBoard of 32 bits, as a program can only load a library of as many bits.
+    bridge-32:
+        name: cb-32_to_uci_bridge
+        runs-on: windows-2022
+        timeout-minutes: 60
+        steps:
+            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+              with:
+                persist-credentials: false
+
+            - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+            - uses: rhalbersma/cpp-ci/.github/actions/vcpkg-setup@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+
+            - name: build
+              shell: bash
+              run: |
+                  cmake -S . -B build -A Win32 -DBUILD_TESTING=OFF -DCUTECHESS_DRAUGHTS_EXTENSION_STATIC_RUNTIME=ON -DVCPKG_TARGET_TRIPLET=x86-windows \
+                    -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+                  cmake --build build --config Release --parallel 2 --target cb_to_uci_bridge
+                  mkdir out
+                  cp build/bin/Release/cb_to_uci_bridge.exe out/cb-32_to_uci_bridge.exe
+
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                name: bridge-32
                 path: out
                 if-no-files-found: error
 
@@ -116,7 +155,7 @@ jobs:
                 if-no-files-found: error
 
     package:
-        needs: [ bridges, cutechess ]
+        needs: [ ludi-dctl, bridge-32, cutechess ]
         runs-on: windows-2022
         timeout-minutes: 60
         steps:
@@ -159,11 +198,9 @@ jobs:
                   echo "PACKAGE=cutechess-draughts-extension-$version-win64" >> "$GITHUB_ENV"
                   mkdir -p zip/draughts/{referee,protocols,unrar}
                   cp "$(find build -name dref.exe -path '*Release*' | head -1)" zip/draughts/referee
-                  cp build/bin/Release/{hub_to_uci_bridge,dam-v2.2_to_hub_bridge}.exe zip/draughts/protocols
-                  cp parts/bridges-x64/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb_to_hub_bridge.exe
-                  cp parts/bridges-Win32/example.cb_to_hub_bridge.exe zip/draughts/protocols/cb-32_to_hub_bridge.exe
-                  cp parts/bridges-x64/example.dxp_to_hub_bridge.exe zip/draughts/protocols/dxp_to_hub_bridge.exe
-                  cp parts/bridges-x64/example.matchreport.exe zip/draughts/matchreport.exe
+                  cp build/bin/Release/{hub,cb,dxp,dam-v2.2}_to_uci_bridge.exe zip/draughts/protocols
+                  cp parts/bridge-32/cb-32_to_uci_bridge.exe zip/draughts/protocols
+                  cp parts/ludi-dctl-x64/example.matchreport.exe zip/draughts/matchreport.exe
                   cp unrar/build/unrar64/Release/UnRAR.exe zip/draughts/unrar/unrar.exe
                   cp unrar/license.txt zip/draughts/unrar
                   cp -r extension.json engines openings LICENSE_1_0.txt README.md CHANGELOG.md doc zip/draughts
@@ -179,9 +216,9 @@ jobs:
               shell: bash
               run: |
                   mkdir tools-of-test "$RUNNER_TEMP/my games"
-                  cp parts/bridges-x64/example.dxp.exe tools-of-test/dxp.exe
-                  cp parts/bridges-x64/example.dxp_line.exe tools-of-test/dxp_line.exe
-                  cp parts/bridges-Win32/ludi_checkers.dll tools-of-test
+                  cp parts/ludi-dctl-x64/example.dxp.exe tools-of-test/dxp.exe
+                  cp parts/ludi-dctl-x64/example.dxp_line.exe tools-of-test/dxp_line.exe
+                  cp parts/ludi-dctl-Win32/ludi_checkers.dll tools-of-test
                   cp -r parts/cutechess-cli "$RUNNER_TEMP/my games/cutechess"
                   mkdir "$RUNNER_TEMP/my games/cutechess/extensions"
                   cp -r zip/draughts "$RUNNER_TEMP/my games/cutechess/extensions"

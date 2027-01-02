@@ -18,6 +18,8 @@ sorted the rated ones by difficulty, hardest first.
           (last revised September 10, 2019)
   The 11-man ballots have the numbers of the NC Checkers website, which
   Ed Gilbert adopted.
+  4-move.pdn, 5-move.pdn and 11-man.pdn hold the ballots of the EPD files with
+  the same names, for CheckerBoard and other programs that read PDN.
   11-man-cb.epd holds the 2,400 ballots that come with CheckerBoard, by
   Martin Fierz.
 

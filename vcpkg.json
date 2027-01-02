@@ -7,6 +7,7 @@
   "dependencies": [
     "boost-accumulators",
     "boost-algorithm",
+    "boost-asio",
     "boost-container",
     "boost-container-hash",
     "boost-hash2",

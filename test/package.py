@@ -122,6 +122,7 @@ pairs = (
     ("checkers", "kallisto-checkers", "simple-checkers"),
     ("checkers-giveaway", "kallisto-checkers-losers", "suicidal-cake"),
     ("russian", "kallisto", "kestog"),
+    ("russian", "marinochka", "marinochka"),
     ("russian-giveaway", "kallisto-losers", "kallisto-losers"),
     ("pool", "kallisto-pool", "kallisto-pool"),
     ("brazilian", "kallisto-brazil", "kallisto-brazil"),
@@ -136,8 +137,8 @@ def old_engines(variant, first, second):
 def damexchange():
     # One program that waits for a game: the engine, and its line to the network.
     down, up = os.pipe(), os.pipe()
-    waiting = subprocess.Popen([tools / f"dxp{suffix}", "follow"], stdin=down[0], stdout=up[1])
-    line = subprocess.Popen([tools / f"dxp_line{suffix}", "follow"], stdin=up[0], stdout=down[1])
+    waiting = subprocess.Popen([tools / f"dxp{suffix}", "follower"], stdin=down[0], stdout=up[1])
+    line = subprocess.Popen([tools / f"dxp_line{suffix}", "follower"], stdin=up[0], stdout=down[1])
     for end in (*down, *up):
         os.close(end)
     time.sleep(3)

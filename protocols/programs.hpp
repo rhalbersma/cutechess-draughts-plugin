@@ -9,12 +9,12 @@
 #include <ludi/dctl/ui/hub.hpp> // read_number
 #include <algorithm>            // equal
 #include <cctype>               // isdigit, tolower
-#include <cstdint>              // uint32_t
+#include <cstdint>              // uint16_t, uint32_t
 #include <filesystem>           // absolute, canonical, current_path, exists, path, temp_directory_path
 #include <format>               // format
 #include <fstream>              // ifstream
 #include <ios>                  // binary, streamoff
-#include <optional>             // optional
+#include <optional>             // nullopt, optional
 #include <stdexcept>            // runtime_error
 #include <string>               // string
 #include <string_view>          // string_view
@@ -32,28 +32,19 @@ namespace fs = std::filesystem;
         return std::ranges::equal(a, b, {}, lower, lower);
 }
 
-// What to start, and how to treat it.
+// What to start, and where.
 struct program
 {
         fs::path command;
         std::vector<fs::path> arguments;
         fs::path directory = fs::current_path();
-        bool needs_limit   = false; // for an engine that does not watch its clock
 };
 
-// A bridge to Hub in the folder of this program.
+// Another bridge in the folder of this program, which only runs on Windows, or else with Wine.
 [[nodiscard]] inline auto find_bridge(fs::path const& folder, std::string const& name)
         -> fs::path
 {
-#ifdef _WIN32
         auto const bridge = folder / (name + ".exe");
-#else
-        // There are Linux versions of some, and Wine runs the others.
-        auto bridge = folder / name;
-        if (not fs::exists(bridge)) {
-                bridge += ".exe";
-        }
-#endif
         if (not fs::exists(bridge)) {
                 throw std::runtime_error(std::format("this engine needs {}, which is not in {}", bridge.filename().string(), folder.string()));
         }
@@ -99,24 +90,56 @@ struct program
         return file.good() and (low | (byte() << 8U)) == i386; // NOLINT(readability-magic-numbers): the bits of a byte
 }
 
-// An engine for CheckerBoard looks for its files in the folder of CheckerBoard, of which its own may be the folder engines.
-// NOLINTNEXTLINE(bugprone-easily-swappable-parameters): a folder and then what to run, as in all of these
-[[nodiscard]] inline auto checkerboard_engine(fs::path const& folder, fs::path const& command)
+[[nodiscard]] inline auto hub_engine(std::vector<fs::path> const& command)
         -> program
 {
-        auto const library = fs::absolute(command);
+        auto p      = program();
+        p.command   = command.front();
+        p.arguments = {command.begin() + 1, command.end()};
+        return with_wine(std::move(p));
+}
+
+[[nodiscard]] inline auto existing_library(fs::path const& file)
+        -> fs::path
+{
+        auto library = fs::absolute(file);
         if (not fs::exists(library)) {
                 throw std::runtime_error("there is no engine " + library.string());
         }
-        auto p    = program();
-        p.command = find_bridge(folder, is_for_32_bits(library) ? "cb-32_to_hub_bridge" : "cb_to_hub_bridge");
-        p.arguments.push_back(library);
-        p.needs_limit = true;
-        // Without a folder of its own the caller has this program start in that for temporary files.
-        if (fs::canonical(fs::current_path()) == fs::canonical(fs::temp_directory_path())) {
-                auto const own = library.parent_path();
-                p.directory    = same_text(own.filename().string(), "engines") ? own.parent_path() : own;
+        return library;
+}
+
+// An engine for CheckerBoard looks for its files in the folder of CheckerBoard, of which its own may be the folder engines. Without
+// a folder of its own the caller has this program start in that for temporary files.
+[[nodiscard]] inline auto checkerboard_folder(fs::path const& library)
+        -> fs::path
+{
+        if (fs::canonical(fs::current_path()) != fs::canonical(fs::temp_directory_path())) {
+                return fs::current_path();
         }
+        auto const own = library.parent_path();
+        return same_text(own.filename().string(), "engines") ? own.parent_path() : own;
+}
+
+// A program can only load a library of its own system, and of as many bits. Returns the one for this library, if it is not this
+// program.
+[[nodiscard]] inline auto other_checkerboard_bridge(fs::path const& library, std::vector<fs::path> const& options, fs::path const& folder)
+        -> std::optional<program>
+{
+        auto const is_32_bits = is_for_32_bits(library);
+#ifdef _WIN32
+        if (is_32_bits == (sizeof(void*) == sizeof(std::uint32_t))) {
+                return std::nullopt;
+        }
+#else
+        if (not same_text(library.extension().string(), ".dll")) {
+                return std::nullopt;
+        }
+#endif
+        auto p    = program();
+        p.command = find_bridge(folder, is_32_bits ? "cb-32_to_uci_bridge" : "cb_to_uci_bridge");
+        p.arguments.push_back(library);
+        p.arguments.insert(p.arguments.end(), options.begin(), options.end());
         return with_wine(std::move(p));
 }
 
@@ -128,54 +151,63 @@ struct program
         return is_com or name.starts_with("/dev/");
 }
 
-[[nodiscard]] inline auto dxp_follower(fs::path const& folder, std::string command)
-        -> program
+// The bridge that starts Dam 2.2, if the command is that program.
+[[nodiscard]] inline auto dam_bridge(fs::path const& folder, std::vector<fs::path> const& command)
+        -> std::optional<program>
 {
-        constexpr auto default_port = "27531";
-
-        auto p = program();
-        if (same_text(fs::path(command).filename().string(), "dam.exe")) {
-                p.command = find_bridge(folder, "dam-v2.2_to_hub_bridge");
-                p.arguments.push_back(fs::absolute(command));
-                return with_wine(std::move(p));
+        if (not same_text(command.front().filename().string(), "dam.exe")) {
+                return std::nullopt;
         }
-        p.command = find_bridge(folder, "dxp_to_hub_bridge");
+        auto p    = program();
+        p.command = find_bridge(folder, "dam-v2.2_to_uci_bridge");
+        p.arguments.push_back(fs::absolute(command.front()));
+        return with_wine(std::move(p));
+}
+
+// Where a program waits for a connection: a host and a port, or a device.
+struct address
+{
+        std::string host;
+        std::uint16_t port = 27'531;
+        std::string device;
+};
+
+[[nodiscard]] inline auto address_of(std::string command)
+        -> address
+{
+        auto result = address();
         if (is_serial_port(command)) {
                 if (command.ends_with(':')) {
                         command.pop_back();
                 }
-                p.arguments.emplace_back("serial=" + command);
-                return with_wine(std::move(p));
+                result.device = std::move(command);
+                return result;
         }
-        auto port = std::string(default_port);
-        if (auto const colon = command.find(':'); colon != std::string::npos) {
-                port = command.substr(colon + 1);
-                command.resize(colon);
+        auto const colon = command.find(':');
+        auto port        = std::optional(result.port);
+        if (colon != std::string::npos) {
+                port = ludi::dctl::hub::read_number<std::uint16_t>(std::string_view(command).substr(colon + 1));
         }
-        if (command.find_first_of("/\\") != std::string::npos or not ludi::dctl::hub::read_number<unsigned short>(port)) {
+        result.host = command.substr(0, colon);
+        if (result.host.find_first_of("/\\") != std::string::npos or not port) {
                 throw std::runtime_error("with protocol dxp the command is where the program waits, such as localhost:27531 or COM2, or Dam's DAM.EXE, and not " + command);
         }
-        p.arguments.emplace_back(command);
-        p.arguments.emplace_back(port);
-        return with_wine(std::move(p));
+        result.port = *port;
+        return result;
 }
 
-[[nodiscard]] inline auto find_program(fs::path const& folder, std::string const& protocol, std::vector<fs::path> const& command)
-        -> program
+// Whether the other program asks for the games, or plays those that it is asked for.
+[[nodiscard]] inline auto is_initiator(std::vector<fs::path> const& options)
+        -> bool
 {
-        auto p = program();
-        if (protocol == "hub") {
-                p.command = command.front();
-                p         = with_wine(std::move(p));
-        } else if (protocol == "cb") {
-                p = checkerboard_engine(folder, command.front());
-        } else if (protocol == "dxp") {
-                p = dxp_follower(folder, command.front().string());
-        } else {
-                throw std::runtime_error("there is no protocol " + protocol);
+        if (options.empty()) {
+                return false;
         }
-        p.arguments.insert(p.arguments.end(), command.begin() + 1, command.end());
-        return p;
+        auto const role = options.front().string();
+        if (role != "follower" and role != "initiator") {
+                throw std::runtime_error("with protocol dxp the argument is follower or initiator, and not " + role);
+        }
+        return role == "initiator";
 }
 
 } // namespace protocols

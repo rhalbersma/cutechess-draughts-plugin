@@ -3,29 +3,27 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef PROTOCOLS_HUB_TO_UCI_BRIDGE_HPP
-#define PROTOCOLS_HUB_TO_UCI_BRIDGE_HPP
+#ifndef PROTOCOLS_BRIDGE_HPP
+#define PROTOCOLS_BRIDGE_HPP
 
-#include "child_process.hpp"    // child_process
-#include "draughts_game.hpp"    // draughts_game
 #include "mailbox.hpp"          // mailbox
-#include "programs.hpp"         // program
+#include <dref/game.hpp>        // entry, find_variant, game
 #include <ludi/dctl/ui/hub.hpp> // line, quoted, read_number, read_seconds
-#include <ludi/dref.h>          // dref_find_variant, dref_hub_name, dref_variant_name
 #include <algorithm>            // contains, find, max
 #include <chrono>               // milliseconds, seconds, steady_clock
 #include <cmath>                // lround
 #include <cstdlib>              // strtod
 #include <deque>                // deque
+#include <exception>            // exception
 #include <format>               // format
 #include <functional>           // function
 #include <iterator>             // istream_iterator
 #include <map>                  // map
+#include <memory>               // unique_ptr
 #include <optional>             // nullopt, optional
 #include <sstream>              // istringstream
 #include <string>               // string
 #include <string_view>          // string_view
-#include <thread>               // jthread
 #include <utility>              // exchange, move
 #include <variant>              // variant, visit
 #include <vector>               // vector
@@ -53,6 +51,32 @@ struct gone
 
 using news = std::variant<from_caller, from_engine, gone>;
 
+// Does something, and returns why it failed, if it did.
+[[nodiscard]] inline auto failure_of(std::function<void()> const& task)
+        -> std::optional<std::string>
+{
+        auto reason = std::optional<std::string>();
+        try {
+                task();
+        } catch (std::exception const& e) {
+                reason = e.what();
+        }
+        return reason;
+}
+
+// Makes a move, if it is legal. Returns the same move as the referee writes it for an engine, or nothing.
+[[nodiscard]] inline auto make(dref::game& game, std::string_view move)
+        -> std::string
+{
+        auto const index = game.find(move);
+        if (not index) {
+                return "";
+        }
+        auto text = game.hub(*index);
+        game.make(*index);
+        return text;
+}
+
 class bridge
 {
         using speaker = std::function<void(std::string_view)>;
@@ -62,15 +86,15 @@ class bridge
         bool m_needs_limit;
 
         std::map<std::string, std::string> m_parameters; // as the engine has them
-        int m_variant       = -1;                        // of the referee
-        bool m_has_variants = false;
-        bool m_is_changed   = true;  // since the last init
-        bool m_has_started  = false; // with an init
-        bool m_is_waiting   = false; // for the engine to be ready
-        bool m_is_thinking  = false;
-        bool m_has_quit     = false;
-        bool m_has_reason   = false; // an error that the engine told
-        std::optional<draughts_game> m_game;
+        dref::entry const* m_variant = nullptr;          // of the referee
+        bool m_has_variants          = false;
+        bool m_is_changed            = true;  // since the last init
+        bool m_has_started           = false; // with an init
+        bool m_is_waiting            = false; // for the engine to be ready
+        bool m_is_thinking           = false;
+        bool m_has_quit              = false;
+        bool m_has_reason            = false; // an error that the engine told
+        std::unique_ptr<dref::game> m_game;
         std::optional<clock::time_point> m_limit; // when the engine has to stop
         std::deque<std::string> m_postponed;      // until the engine is ready
 
@@ -92,16 +116,16 @@ class bridge
         {
                 auto in    = std::istringstream(std::string(l.find("values").value_or("")));
                 auto names = std::string();
-                m_variant  = -1;
+                m_variant  = nullptr;
                 for (auto const& value : words_type(std::istream_iterator<std::string>(in), {})) {
-                        if (auto const v = dref_find_variant(value.c_str()); v >= 0) {
-                                m_variant = m_variant < 0 or value == l.find("value") ? v : m_variant;
-                                names += std::format(" var {}", dref_variant_name(v));
+                        if (auto const* const v = dref::find_variant(value); v != nullptr) {
+                                m_variant = m_variant == nullptr or value == l.find("value") ? v : m_variant;
+                                names += std::format(" var {}", v->name);
                         }
                 }
-                if (m_variant >= 0) {
+                if (m_variant != nullptr) {
                         m_has_variants = true;
-                        say(std::format("option name UCI_Variant type combo default {}{}", dref_variant_name(m_variant), names));
+                        say(std::format("option name UCI_Variant type combo default {}{}", m_variant->name, names));
                 }
         }
 
@@ -137,7 +161,7 @@ class bridge
         void introduce()
         {
                 if (not m_has_variants) {
-                        m_variant = dref_find_variant("international");
+                        m_variant = dref::find_variant("international");
                         say("option name UCI_Variant type combo default international var international");
                 }
                 // An engine that ponders by itself does so in the time of the other.
@@ -152,7 +176,7 @@ class bridge
 
         void report(hub::line const& l) const
         {
-                if (not m_is_thinking or not m_game) {
+                if (not m_is_thinking or m_game == nullptr) {
                         return;
                 }
                 auto text = std::string("info");
@@ -169,11 +193,11 @@ class bridge
                 if (auto const nodes = l.find("nodes"); nodes and hub::read_number<unsigned long long>(*nodes)) {
                         text += std::format(" nodes {}", *nodes);
                 }
-                auto pv   = std::istringstream(std::string(l.find("pv").value_or("")));
-                auto line = std::string();
-                auto game = *m_game;
+                auto pv         = std::istringstream(std::string(l.find("pv").value_or("")));
+                auto line       = std::string();
+                auto const game = m_game->clone();
                 for (auto const& word : words_type(std::istream_iterator<std::string>(pv), {})) {
-                        auto const move = game.make(word);
+                        auto const move = make(*game, word);
                         if (move.empty()) {
                                 break;
                         }
@@ -192,9 +216,11 @@ class bridge
                 m_limit.reset();
                 auto const found  = std::string(l.find("move").value_or(""));
                 auto const answer = std::string(l.find("ponder").value_or(""));
-                auto const move   = m_game ? m_game->make(found) : std::string();
-                auto const reply  = m_game ? m_game->make(answer) : std::string();
-                if (found.empty()) {
+                auto const move   = m_game == nullptr ? std::string() : make(*m_game, found);
+                auto const reply  = m_game == nullptr ? std::string() : make(*m_game, answer);
+                if (auto const claim = l.find("claim"); claim) {
+                        say(std::format("bestmove {}", *claim)); // the engine ends the game: resign, draw or win
+                } else if (found.empty()) {
                         say("bestmove 0000");
                 } else if (move.empty()) {
                         say(std::format("bestmove {}", found)); // for the caller to see
@@ -261,7 +287,7 @@ class bridge
                 }
                 auto name = rest.substr(0, end);
                 if (name == "UCI_Variant") {
-                        if (auto const v = dref_find_variant(value.c_str()); v >= 0 and v != m_variant) {
+                        if (auto const* const v = dref::find_variant(value); v != nullptr and v != m_variant) {
                                 m_variant    = v;
                                 m_is_changed = true;
                         }
@@ -286,7 +312,7 @@ class bridge
                         return;
                 }
                 if (m_has_variants) {
-                        tell(std::format("set-param name=variant value={}", dref_hub_name(m_variant)));
+                        tell(std::format("set-param name=variant value={}", m_variant->hub_name));
                 }
                 tell("init");
                 m_is_changed  = false;
@@ -296,7 +322,7 @@ class bridge
 
         void set_position(words_type const& words)
         {
-                m_game.emplace(m_variant);
+                m_game    = m_variant->create();
                 auto word = words.begin() + 1;
                 if (word != words.end() and *word == "fen") {
                         ++word;
@@ -313,7 +339,7 @@ class bridge
                         return;
                 }
                 for (++word; word != words.end(); ++word) {
-                        if (m_game->make(*word).empty()) {
+                        if (make(*m_game, *word).empty()) {
                                 say("info string this move is not legal: " + *word);
                                 m_game.reset();
                                 return;
@@ -322,7 +348,7 @@ class bridge
         }
 
         // The level of Hub, from the arguments of go.
-        [[nodiscard]] auto level(draughts_game const& game, words_type const& words)
+        [[nodiscard]] auto level(dref::game const& game, words_type const& words)
                 -> std::string
         {
                 auto const number = [&](std::string_view name) -> std::optional<long long> {
@@ -334,7 +360,7 @@ class bridge
                         auto const ms           = std::max(milliseconds, 0LL);
                         return std::format("{}.{:03}", ms / thousand, ms % thousand);
                 };
-                auto const is_white  = game.is_white_to_move();
+                auto const is_white  = game.squares().starts_with('W');
                 auto const time      = number(is_white ? "wtime" : "btime");
                 auto const increment = number(is_white ? "winc" : "binc").value_or(0);
                 auto const moves     = number("movestogo").value_or(0);
@@ -372,7 +398,7 @@ class bridge
 
         void go(words_type const& words)
         {
-                if (not m_game) {
+                if (m_game == nullptr) {
                         say("bestmove 0000");
                         return;
                 }
@@ -474,18 +500,11 @@ public:
         }
 };
 
-// Translates between an engine and the caller, whose lines someone else puts in the mailbox, until one of them ends.
-inline void serve(program const& p, mailbox<news>& inbox, std::function<void(std::string_view)> say)
+// Translates between an engine and the caller, until one of them ends. Someone else puts what they say in the mailbox.
+template<class Engine>
+void serve(Engine& engine, mailbox<news>& inbox, std::function<void(std::string_view)> say)
 {
-        auto engine       = child_process(p.command, p.arguments, p.directory);
-        auto const talker = std::jthread([&] -> void {
-                while (auto text = engine.receive()) {
-                        inbox.push(from_engine(*std::move(text)));
-                }
-                inbox.push(gone());
-        });
-
-        auto translator = bridge([&](std::string_view text) -> void { engine.send(text); }, std::move(say), p.needs_limit);
+        auto translator = bridge([&](std::string_view text) -> void { engine.send(text); }, std::move(say), Engine::needs_limit);
         while (not translator.has_quit()) {
                 auto const limit = translator.limit();
                 if (auto const item = limit ? inbox.receive_until(*limit) : inbox.receive(); item) {
@@ -494,13 +513,10 @@ inline void serve(program const& p, mailbox<news>& inbox, std::function<void(std
                         translator.stop();
                 }
         }
-
         constexpr auto patience = std::chrono::seconds(2);
-        engine.send("quit");
-        engine.close_input();
         engine.end(patience);
 }
 
 } // namespace protocols
 
-#endif // PROTOCOLS_HUB_TO_UCI_BRIDGE_HPP
+#endif // PROTOCOLS_BRIDGE_HPP

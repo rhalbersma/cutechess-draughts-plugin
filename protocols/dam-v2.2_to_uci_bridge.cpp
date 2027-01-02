@@ -6,12 +6,12 @@
 /*
  * Does for Dam 2.2, by Harm Jetten, what its user would do by hand.
  *
- * usage: dam-v2.2_to_hub_bridge DAM.EXE [OPTION]...
- *        dam-v2.2_to_hub_bridge -install SETUP.EXE FOLDER
+ * usage: dam-v2.2_to_uci_bridge DAM.EXE [OPTION]...
+ *        dam-v2.2_to_uci_bridge -install SETUP.EXE FOLDER
  *
  * The first starts Dam, has it wait for a DamExchange connection and accepts
- * the games that it is asked for. Dam plays them through dxp_to_hub_bridge, in the
- * folder of this program, which gets the options and speaks Hub with whoever
+ * the games that it is asked for. Dam plays them through dxp_to_uci_bridge, in the
+ * folder of this program, which gets the options and speaks UCI with whoever
  * started this. The second installs Dam, whose setup program has no way to do
  * that without questions.
  */
@@ -353,7 +353,7 @@ public:
 
         int play(const std::wstring& bridge, const std::vector<std::wstring>& options)
         {
-                std::vector<std::wstring> command = {bridge, L"localhost", std::to_wstring(unsigned{m_port})};
+                std::vector<std::wstring> command = {bridge, L"localhost:" + std::to_wstring(unsigned{m_port})};
                 command.insert(command.end(), options.begin(), options.end());
                 const PROCESS_INFORMATION process = m_job.start(command, std::wstring(), true);
                 const CloseHandleOf closer(process.hProcess);
@@ -460,8 +460,8 @@ int wmain(int argc, wchar_t* argv[])
         const std::vector<std::wstring> arguments(argv + 1, argv + argc);
         const bool isInstall = !arguments.empty() && arguments[0] == L"-install";
         if (isInstall ? arguments.size() != 3 : arguments.empty()) {
-                std::fprintf(stderr, "usage: dam-v2.2_to_hub_bridge DAM.EXE [OPTION]...\n"
-                                     "       dam-v2.2_to_hub_bridge -install SETUP.EXE FOLDER\n");
+                std::fprintf(stderr, "usage: dam-v2.2_to_uci_bridge DAM.EXE [OPTION]...\n"
+                                     "       dam-v2.2_to_uci_bridge -install SETUP.EXE FOLDER\n");
                 return 1;
         }
         try {
@@ -471,15 +471,15 @@ int wmain(int argc, wchar_t* argv[])
                 }
                 std::wstring bridge(32768, L'\0');
                 bridge.resize(GetModuleFileNameW(nullptr, bridge.data(), DWORD(bridge.size())));
-                bridge = bridge.substr(0, bridge.find_last_of(L"\\/") + 1) + L"dxp_to_hub_bridge.exe";
+                bridge = bridge.substr(0, bridge.find_last_of(L"\\/") + 1) + L"dxp_to_uci_bridge.exe";
 
                 const Network network;
                 Dam dam(arguments[0]);
                 return dam.play(bridge, {arguments.begin() + 1, arguments.end()});
         } catch (const std::exception& e) {
-                // In the words of Hub, for the one that started this
+                // In the words of UCI, for the one that started this
                 if (!isInstall)
-                        std::printf("error message=\"%s\"\n", e.what());
+                        std::printf("info string %s\n", e.what());
                 std::fprintf(stderr, "%s\n", e.what());
                 return 1;
         }

@@ -3,9 +3,11 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <hub_to_uci_bridge.hpp>    // bridge, clock, from_caller, from_engine, gone
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
+#include <bridge.hpp>               // bridge, clock, failure_of, from_caller, from_engine, gone
 #include <chrono>                   // seconds
+#include <exception>                // exception_ptr, make_exception_ptr, rethrow_exception
+#include <stdexcept>                // runtime_error
 #include <string>                   // string
 #include <string_view>              // string_view
 #include <utility>                  // exchange, pair
@@ -71,6 +73,21 @@ public:
 } // namespace
 
 BOOST_AUTO_TEST_SUITE(Bridge)
+
+BOOST_AUTO_TEST_CASE(WhyATaskFails)
+{
+        auto const failure_of = [](std::exception_ptr const& e) -> std::string {
+                return protocols::failure_of([&] -> void {
+                               if (e) {
+                                       std::rethrow_exception(e);
+                               }
+                       })
+                        .value_or("none");
+        };
+        BOOST_CHECK_EQUAL(failure_of(nullptr), "none");
+        BOOST_CHECK_EQUAL(failure_of(std::make_exception_ptr(std::runtime_error("no engine"))), "no engine");
+        BOOST_CHECK_THROW(static_cast<void>(failure_of(std::make_exception_ptr(0))), int);
+}
 
 BOOST_AUTO_TEST_CASE(OptionsHaveTheirTypes)
 {
@@ -190,7 +207,7 @@ BOOST_AUTO_TEST_CASE(AWrongMoveIsPassedOn)
 {
         auto c = conversation();
         c.start();
-        for (auto const& [said, passed] : {std::pair("done move=1-50", "bestmove 1-50\n"), std::pair("done", "bestmove 0000\n")}) {
+        for (auto const& [said, passed] : {std::pair("done move=1-50", "bestmove 1-50\n"), std::pair("done", "bestmove 0000\n"), std::pair("done claim=draw", "bestmove draw\n")}) {
                 c.caller("position startpos");
                 c.caller("go infinite");
                 BOOST_CHECK(c.to_engine().ends_with("level infinite\ngo think\n"));

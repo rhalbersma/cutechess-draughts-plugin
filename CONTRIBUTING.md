@@ -2,8 +2,8 @@
 
 ## Workflow
 
-- **A variant** belongs in [ludi-dctl](https://github.com/rhalbersma/ludi-dctl) and
-  [ludi-dref](https://github.com/rhalbersma/ludi-dref). Here only the table in [README.md](README.md) changes.
+- **A variant** belongs in [ludi-dctl](https://github.com/rhalbersma/ludi-dctl), in the rules and in the referee,
+  `example/dref`. Here only the table in [README.md](README.md) changes.
 - **An engine** gets an entry in `engines/catalog.json`, with the website of its author, and a download from there with
   its SHA-256. An engine is never added to this repository or to a release.
 - **Openings** go in a folder under `openings/`, with who made them in its `COPYRIGHT.txt`.
@@ -37,7 +37,7 @@ against libstdc++ with `_GLIBCXX_ASSERTIONS`, and one in libc++'s fast hardening
 
 ## Building and testing locally
 
-It takes a C++23 compiler, CMake 4.2, and Boost with Boost.Test. CMake fetches ludi-dref and what that needs. On Ubuntu
+It takes a C++23 compiler, CMake 4.2, and Boost with Boost.Test. CMake fetches ludi-dctl and what that needs. On Ubuntu
 24.04 [`tools/setup-toolchain.sh`](tools/setup-toolchain.sh) installs all that CI builds with. Name the compiler, as the
 default `c++` there is GCC 13:
 

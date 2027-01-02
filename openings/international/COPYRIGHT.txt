@@ -9,6 +9,11 @@ rules of the game.
 3-move.epd  493 three-move openings, which lead to 330 different positions. A
             position that several openings lead to is here once, with all their
             numbers.
+3-move.pdn  The same 330 positions, for Tmgr and other programs that read PDN.
+
+2move_ballots.pdn, 3move_ballots.pdn
+            The same openings as their author made them, unchanged. The
+            second one has all 493.
 
   Source, both the choice of the openings and their numbers:
       Ed Gilbert, the ballot files of his tournament manager for KingsRow

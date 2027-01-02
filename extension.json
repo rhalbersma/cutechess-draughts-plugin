@@ -5,22 +5,14 @@
 	},
 	"protocols": {
 		"hub": {
-			"command": "protocols/hub_to_uci_bridge",
-			"arguments": [
-				"hub"
-			]
+			"command": "protocols/hub_to_uci_bridge"
 		},
 		"cb": {
-			"command": "protocols/hub_to_uci_bridge",
-			"arguments": [
-				"cb"
-			]
+			"command": "protocols/cb_to_uci_bridge"
 		},
 		"dxp": {
-			"command": "protocols/hub_to_uci_bridge",
-			"arguments": [
-				"dxp"
-			]
+			"command": "protocols/dxp_to_uci_bridge",
+			"trust": true
 		}
 	},
 	"engines": "engines/catalog.json"

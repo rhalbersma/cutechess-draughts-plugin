@@ -11,7 +11,7 @@ engines. Cute Chess runs the match, keeps the clocks and does the statistics; th
 
 It is under construction, and there is no release yet. It needs a Cute Chess that can load extensions, which for now is the
 branch [draughts](https://github.com/rhalbersma/cutechess/tree/draughts) of a fork. [The guide](doc/guide.md) says how to play
-a match.
+a match, and for who knows the matches of CheckerBoard, Hub or Tmgr, [this](doc/migration.md) has the same ones here.
 
 | Folder | What is in it |
 |---|---|
@@ -28,10 +28,10 @@ A release has `matchreport` too, with which BayesElo makes ratings from the game
 | In Cute Chess | For | Through |
 |---|---|---|
 | `proto=hub` | engines that speak [Hub](https://github.com/rhalbersma/hub) | `hub_to_uci_bridge` |
-| `proto=cb` | engines for [CheckerBoard](https://github.com/eygilbert/CheckerBoard), of 32 or 64 bits | `cb_to_hub_bridge` or `cb-32_to_hub_bridge` too |
-| `proto=dxp` | a program that waits for a DamExchange connection, or Dam 2.2 | `dxp_to_hub_bridge` too, and `dam-v2.2_to_hub_bridge` for Dam |
+| `proto=cb` | engines for [CheckerBoard](https://github.com/eygilbert/CheckerBoard), of 32 or 64 bits | `cb_to_uci_bridge` or `cb-32_to_uci_bridge` |
+| `proto=dxp` | a program with DamExchange, whether it waits for a connection or makes one, and Dam 2.2 | `dxp_to_uci_bridge`, and `dam-v2.2_to_uci_bridge` for Dam |
 
-The rules, and the bridges for CheckerBoard and DamExchange, come from [ludi-dctl](https://github.com/rhalbersma/ludi-dctl).
+The rules, and what speaks to engines for CheckerBoard and with DamExchange, come from [ludi-dctl](https://github.com/rhalbersma/ludi-dctl).
 
 ## Variants
 
@@ -52,7 +52,7 @@ The rules, and the bridges for CheckerBoard and DamExchange, come from [ludi-dct
 | `checkers-breakthrough` | Kingscourt Cake |
 | `italian` | KingsRow Italian, Dama Italiana |
 | `pool` | Kallisto |
-| `russian` | Kallisto, KestoG |
+| `russian` | Kallisto, KestoG, Marinochka |
 | `russian-giveaway` | Kallisto Losers |
 | `brazilian` | Kallisto |
 
@@ -92,5 +92,12 @@ Clang-Tidy, MSVC's `/analyze` and CodeQL, and plays matches on Windows with the 
 
 ## License
 
-[Boost Software License, Version 1.0](LICENSE_1_0.txt). The engines are not part of this package, and have the conditions
-of their authors. Who made the openings is in the `COPYRIGHT.txt` of each folder.
+<pre>
+         Copyright Rein Halbersma 2027.
+Distributed under the <a href="http://www.boost.org/users/license.html">Boost Software License, Version 1.0</a>.
+   (See accompanying file LICENSE_1_0.txt or copy at
+         <a href="http://www.boost.org/LICENSE_1_0.txt">http://www.boost.org/LICENSE_1_0.txt</a>)
+</pre>
+
+The engines are not part of this package, and have the conditions of their authors. Who made the openings is in the
+`COPYRIGHT.txt` of each folder.

@@ -49,7 +49,7 @@ test_dir: test
 
 [jobs.codeql]
 with = """
-build_targets: ^hub_to_uci_bridge$
+build_targets: ^(hub|cb|dxp)_to_uci_bridge$
 """
 
 [jobs.coverage]
@@ -64,7 +64,7 @@ codecov: false
 [jobs.msvc-analyze]
 with = """
 # The bridge for Dam is a program for Windows alone, which no other analysis sees.
-build_targets: ^(hub_to_uci_bridge|dam-v2[.]2_to_hub_bridge)$
+build_targets: ^(hub|cb|dxp|dam-v2[.]2)_to_uci_bridge$
 """
 
 [setup]
